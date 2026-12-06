@@ -319,7 +319,7 @@ const REASONS={skip:'Bekleme atlama',draw:'Beceri çekilişi',deal:'Günün fır
 const SPEND={chest0:'Sıradan sandık',chest1:'Nadir sandık',chest2:'Epik sandık',chest3:'Efsane sandık',chest4:'Gümüş sandık',chest5:'Altın sandık',skill:'Yetenek geliştirme',upgrade:'Eşya geliştirme',refill:'Live/Düello yenileme',shield:'Koruma Kalkanı',fee:'Maç giriş ücreti'};
 const CHEST=['Sıradan','Nadir','Epik','Efsane','Gümüş','Altın'],SRC={buy:'Market',win:'Zafer',gift:'Hediye'};
 
-function gate(msg){$('#app').innerHTML=`<div class="card gate"><h2>Dead End Garage Panel</h2><p class="sub">Panel şifresini gir (panel/panel.json dosyasındaki "key"). Bu cihazda hatırlanır.</p>
+function gate(msg){$('#app').innerHTML=`<div class="card gate"><h2>Dead End Garage Panel</h2><p class="sub">Panel şifresini gir (panel.json dosyasındaki uzun şifre: "supabase_panel_key"). Bu cihazda hatırlanır.</p>
   <input id="k" type="password" placeholder="Panel şifresi" autocomplete="current-password"><button class="btn" id="go">Aç</button>${msg?`<p class="err">${msg}</p>`:''}</div>`;
   const go=()=>{KEY=$('#k').value.trim();try{localStorage.setItem('degpanel.key',KEY)}catch(e){}load()};$('#go').onclick=go;$('#k').onkeydown=e=>{if(e.key==='Enter')go()};$('#k').focus()}
 
