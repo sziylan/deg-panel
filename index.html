@@ -839,9 +839,12 @@ const recOpens=x=>[Math.max(+x.opens||0,(+x.ends||0)+(x.on?1:0)),Math.max(+x.ope
 const recStage=x=>{const s=x.snap&&+x.snap.st;return s>0?s:x.top};
 /* bugün toplam dakika: biten oturumlar + şu anki; oyundan çıkışı göndermeyen eski sürümlerde en az son oturum */
 const recToday=(x,m)=>Math.max(Math.round((+x.sec_t||0)/60)+(x.on&&m?m:0),m||0);
-function recRow(x){const m=recSit(x),[o,ot]=recOpens(x),td=recToday(x,m);
+/* oyuna girdiğinden beri toplam dakika: bitmiş bütün oturumlar + şu anki; veritabanı bunu henüz vermiyorsa (sec yok) null */
+const recTotal=(x,m)=>x.sec==null?null:Math.max(Math.round((+x.sec||0)/60)+(x.on&&m?m:0),recToday(x,m));
+const recDur=n=>n<60?`${fmt(n)} dk`:`${fmt(Math.floor(n/60))} sa${n%60?` ${n%60} dk`:''}`;
+function recRow(x){const m=recSit(x),[o,ot]=recOpens(x),td=recToday(x,m),tt=recTotal(x,m);
   const tm=(x.on?(m==null?'<b>oynuyor</b>':m<1?'<b>yeni girdi</b>':`<b>${fmt(m)} dk</b>'dır oynuyor`):(m==null?'süre bilinmiyor':m<1?'1 dk\'dan az oynadı':`${fmt(m)} dk oynadı`))
-    +(td>(m||0)?` <i>· bugün ${fmt(td)} dk</i>`:'');
+    +(tt!=null?(tt>(m||0)?` <i>· toplam ${recDur(tt)}</i>`:''):(td>(m||0)?` <i>· bugün ${fmt(td)} dk</i>`:''));
   return `<div class="rr${x.on?' on':''}${RTIP_PIN&&RTIP_K===x.k?' sel':''}" data-k="${x.k}" tabindex="0">
     <span class="rdt">${x.on?'<i class="dot" title="Şu an oyunda"></i>':'<i class="gd" title="Şu an oyunda değil"></i>'}</span>${PFB(x.pf)}<span class="fl" title="${x.cc?ccName(x.cc):'Ülke bilinmiyor'}">${FLAG(x.cc)}</span>
     <span class="nk${x.n?'':' gst'}">${x.n?NKE(x.n):'Misafir'}</span><span class="lvp">Bölüm ${STG(recStage(x))}</span>
@@ -851,7 +854,7 @@ function recCard(x){const s=x.snap,m=recSit(x),[o,ot]=recOpens(x),st=recStage(x)
   let h=`<button class="x" type="button" aria-label="Kapat">×</button><div class="t1">${FLAG(x.cc)}<span>${x.n?NKE(x.n):'Misafir'}</span></div>
     <div class="t2">${x.on?'<b style="color:#c8ffd6">Şu an oyunda</b>':'Son görülme '+RHM(x.last)+' ('+ago(x.last)+')'} · ${PF_N[x.pf]||'iOS'} ${RESC(x.v)}${x.apple?' · Apple hesabı':''}</div>
     <div class="t2">Bölüm <b>${STG(st)}</b>${x.top>st?` · en ileri ${STG(x.top)}`:''}${s&&s.pw?` · güç <b>${RCMP(s.pw)}</b>`:''}${s&&s.bench?` · tezgâh Sv. ${fmt(s.bench)}`:''}</div>
-    <div class="t2">Bugün ${fmt(recToday(x,m))} dk oynadı ·${fmt(o)} kez açtı (bugün ${fmt(ot)})</div>`;
+    <div class="t2">${recTotal(x,m)!=null?`Toplam <b>${recDur(recTotal(x,m))}</b> oynadı (bugün ${fmt(recToday(x,m))} dk)`:`Bugün ${fmt(recToday(x,m))} dk oynadı`} · ${fmt(o)} kez açtı (bugün ${fmt(ot)})</div>`;
   if(!s)return h+`<div class="no">Silah ve kaynak bilgisi yok: bu oyuncunun sürümü (${RESC(x.v)||'?'}) bunları göndermiyor. Oyunun bir sonraki sürümünden itibaren burada görünür.</div>`;
   const parts=String(s.parts||'').split(',').filter(Boolean).map(t=>t.split(':'));
   h+=`<h4>Araba parçaları</h4>${Object.keys(RSLOT).map(id=>{const p=parts.find(q=>q[0]===id),tr=p&&RTIER[+p[1]];
