@@ -828,9 +828,12 @@ const RCMP=v=>v==null||v===''?'–':Number(v).toLocaleString('tr-TR',{notation:'
 const RESC=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RT=s=>s?Date.parse(s):null,RHM=s=>new Date(s).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
 let REC=[],REC_T=0,REC_BUSY=false,REC_ERR='',RTIP_K=null,RTIP_PIN=false;
-/* çevrimiçiyse bu oturumun kaç dakikadır sürdüğü, değilse son oturumun kaç dakika sürdüğü. Arka plandan dönülen oturum,
-   oyunun son kapanışından sonraki ilk olayla başlar (oyun açılışını yalnızca soğuk başlatmada gönderir). */
+/* çevrimiçiyse bu oturumun kaç dakikadır sürdüğü, değilse son oturumun kaç dakika sürdüğü. Veritabanı oturumları olaylardan
+   kendisi okuyorsa (cur: süren oturumun başı, lsec: biten son oturumun süresi) onlar kullanılır; böylece oyunun bitişini
+   bildiremediği oturumlar da (oyun kaydırılıp kapatılmış ya da eski sürüm) sayılır. Bu alanları vermeyen eski veritabanında:
+   arka plandan dönülen oturum, oyunun son kapanışından sonraki ilk olayla başlar (oyun açılışını yalnızca soğuk başlatmada gönderir). */
 function recSit(x){const gs=RT(x.gs),ge=RT(x.ge),bk=RT(x.back),last=RT(x.last),st=(!ge||(gs&&gs>ge))?gs:bk;
+  if('cur' in x){const c=RT(x.cur);return x.on?(c?Math.max(0,Math.round((Date.now()-c)/6e4)):null):(x.lsec==null?null:Math.round((+x.lsec||0)/60))}
   if(x.on)return st?Math.max(0,Math.round((Date.now()-st)/6e4)):null;
   if(ge&&(!st||ge>=st))return Math.round((+x.esec||0)/60);
   return st&&last?Math.max(0,Math.round((last-st)/6e4)):null}
@@ -920,7 +923,7 @@ function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=j.cohorts||[],f
       <p class="scg">Tutunma <small>oyuncu geri geliyor mu · sektör kıyası</small></p>
       <div class="score">${sc('d1','Ertesi gün dönen (D1)',avgC('d1'),'%',`hedef %${BENCH.d1[0]}+ · orta %${BENCH.d1[1]}`)}${sc('d7','1 hafta sonra dönen (D7)',avgC('d7'),'%',`hedef %${BENCH.d7[0]}+ · orta %${BENCH.d7[1]}`)}${sc('d30','1 ay sonra dönen (D30)',avgC('d30'),'%',`hedef %${BENCH.d30[0]}+ · orta %${TRN(BENCH.d30[1])}`)}${sc('stick','Yapışkanlık (DAU/MAU)',stick,'%',stick==null?'en az 8 günlük veri gerekir · hedef %'+BENCH.stick[0]+'+':`ayın oyuncularından her gün gelenler · hedef %${BENCH.stick[0]}+ · orta %${BENCH.stick[1]}`)}</div>
       <p class="scg">Bağlılık <small>gelen oyuncu ne kadar oynuyor · sektör kıyası</small></p>
-      <div class="score">${sc('opd','Günlük açılış / oyuncu',opd,'',`idle oyunlar günde 5+ kez açılır · orta ${TRN(BENCH.opd[1])}`)}${sc('play','Günlük oyun süresi',play,' dk',`oynayan başına · hedef ${BENCH.play[0]}+ dk · orta ${BENCH.play[1]} · yalnız 1.0.3 ve sonrası ölçer`)}${sc('slen','Tek oturum süresi',slen,' dk',`hedef ${BENCH.slen[0]}+ dk · orta ${BENCH.slen[1]} · yalnız 1.0.3 ve sonrası ölçer`)}</div>
+      <div class="score">${sc('opd','Günlük açılış / oyuncu',opd,'',`idle oyunlar günde 5+ kez açılır · orta ${TRN(BENCH.opd[1])}`)}${sc('play','Günlük oyun süresi',play,' dk',`oynayan başına · hedef ${BENCH.play[0]}+ dk · orta ${BENCH.play[1]} · oyunun bildirmediği oturumlar olay saatlerinden hesaplanır`)}${sc('slen','Tek oturum süresi',slen,' dk',`hedef ${BENCH.slen[0]}+ dk · orta ${BENCH.slen[1]} · oyunun bildirmediği oturumlar olay saatlerinden hesaplanır`)}</div>
       <p class="scg">Gelir <small>oyun para kazandırıyor mu · sektör kıyası</small></p>
       <div class="score" id="screv">${sc('pay','Ödeyen oyuncu oranı',null,'%','yükleniyor…')}${sc('arp','Oyuncu başı günlük gelir (ARPDAU)',null,'','yükleniyor…')}${sc('','Teklifi görüp satın alan',ofr,'%',ofv?`${fmt(ofb||0)} / ${fmt(ofv)} oyuncu · sektör kıyası yok`:'henüz teklif gören yok')}</div>
       <p class="scg">Bu oyuna özel <small>kuranların yüzde kaçı buraya ulaştı · sektör kıyası yok, kendi hedefimiz</small></p>
