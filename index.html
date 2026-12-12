@@ -1050,5 +1050,40 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.ge
     Promise.resolve(load()).then(()=>{keep.forEach(([id,h])=>{const el=document.getElementById(id);if(el&&(el.hidden||!el.innerHTML.trim())){el.innerHTML=h;el.hidden=false}});if(Math.abs(scrollY-y)>2)scrollTo(0,y)}).catch(()=>{})}catch(e){}},DETAIL_EVERY);
 })();
 </script>
+<script id="deg107">
+(() => {
+ const base = render, groups = [
+  ['Ödüllü reklamlar','ad_tap:Ödül düğmesine dokundu|reward_ad:Reklam izleyip aldı|ad_fail:Tamamlanmadı|reward_vip:VIP ile aldı|reward_card:Aylık kartla aldı'],
+  ['İzlenen reklamın yeri','reward_at_away:Uzakta kazanç|reward_at_scrap:Hurda|reward_at_bench:Tezgâh|reward_at_speed:Hız|reward_at_gems:Elmas|reward_at_wall:Zor bölüm'],
+  ['Zor bölüm','wall_tip:İpucu gösterildi|wall_view:Teklif gösterildi|wall_free:Ücretsiz destek aldı|buy_wall:Tekliften satın aldı|wall_pass:Takıldığı bölümü geçti'],
+  ['Elmas ve atölye','short_view:Elmas eksiği teklifi|buy_short:Tekliften satın aldı|gems_tab:Elmas sekmesine dokundu|part_pack:Parça paketi aldı|workshop_skip:Kartla hızlandırdı'],
+  ['Giriş ödülleri',Array.from({length:7},(_,i)=>'day'+(i+1)+':'+(i+1)+'. gün ödülünü aldı').join('|')],
+  ['Satın almalar','buy_tap:Satın almaya dokundu|buy_done:Satış|repeat_buy:İkinci veya sonraki satış|buy_workshop:Atölye Kartı|buy_vip:VIP Garaj|buy_cancel:İptal olayı|pending:Onay bekleme olayı|buy_fail:Hata|offer_close:Teklifi kapattı']
+ ];
+ Object.assign(PKN,{vip:'VIP Garaj',workshop:'Atölye Kartı'});
+ render=function(j) {
+  const result=base.apply(this,arguments), el=document.getElementById('rgbuy'), data=j.events107;
+  if(!el || !data) return result;
+  const ui=document.createElement('section');
+  ui.id='deg-events107';
+  ui.innerHTML='<h2>Mağaza ve ödüller</h2><p class="sub">Seçili dönem · Olay sayısı ve farklı cihaz sayısı. Satışlara test cihazlarındaki gerçek ödemeler dahildir. Dolar tutarları ABD liste fiyatı tahminidir.</p>';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:0 0 16px';
+  for(const [title,rows] of groups) {
+   const box=document.createElement('div'); box.className='card'; box.style.margin='0';
+   box.innerHTML='<h2>'+title+'</h2><table class="tbl" style="min-width:0;width:100%"><thead><tr><th style="text-align:left">Adım</th><th>Olay</th><th>Cihaz</th></tr></thead><tbody>'+rows.split('|').map(row=>{
+    const [key,label]=row.split(':'),n=data[key]||[];
+    return '<tr><td style="text-align:left;white-space:normal">'+label+'</td><td>'+fmt(Number(n[0])||0)+'</td><td>'+fmt(Number(n[1])||0)+'</td></tr>';
+   }).join('')+'</tbody></table>';
+   grid.appendChild(box);
+  }
+  ui.appendChild(grid);el.after(ui);return result;
+ };
+ const buys=renderBuys;
+ renderBuys=function(r){const v=buys.apply(this,arguments), t=document.querySelector('#rgbuy .sub');
+  if(t)t.textContent='En yeni üstte · Yerel tutar varsa gösterilir. Dolar sütunu ABD liste fiyatına göre brüt tahmindir.';
+  return v;};
+})();
+</script>
 </body>
 </html>
