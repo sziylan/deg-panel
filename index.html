@@ -331,7 +331,22 @@ async function load(){if(!KEY)return gate();if(MODE==='globe')return loadGlobe()
     let r=await fetch(SB_URL+'/rest/v1/rpc/analytics_range',{method:'POST',headers:H,body:JSON.stringify({p_key:KEY,p_from:f,p_to:t})});let j=await r.json();
     NO_RANGE=false;if(!r.ok&&(r.status===404||/PGRST202|analytics_range/.test(JSON.stringify(j)))&&!/bad_key/.test(JSON.stringify(j))){NO_RANGE=true;/* v14 SQL henüz çalıştırılmadı: eski rapor */
       const nd=Math.max(7,Math.min(90,Math.round((new Date(t)-new Date(f))/864e5)+1));r=await fetch(SB_URL+'/rest/v1/rpc/analytics_report',{method:'POST',headers:H,body:JSON.stringify({p_key:KEY,p_days:nd})});j=await r.json()}if(!r.ok){if(/bad_key/.test(JSON.stringify(j))){try{localStorage.removeItem('degpanel.key')}catch(e){}KEY='';return gate('Şifre yanlış.')}throw new Error(j.message||r.status)}
-    render(j)}catch(e){$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${String(e.message||e)}</p><button class="btn" onclick="load()">Tekrar dene</button></div>`}}
+    render(j);panelOk()}catch(e){panelErr(e,load,!!$('main'))}}
+/* ================= bağlantı hataları =================
+   Sunucu yoğunken (zaman aşımı) panel artık kapanmaz: ekranda veri varsa olduğu gibi kalır, üstte küçük bir uyarı çıkar;
+   veri yoksa uyarı kartı gösterilir. Her iki durumda da kendiliğinden yeniden denenir (10, 20, 30… en çok 60 sn arayla). */
+let PERR_T=null,PERR_N=0;
+function perrMsg(e){const m=String((e&&e.message)||e||'');return /statement timeout|canceling statement|timed out|Failed to fetch|NetworkError|Load failed|50[234]/i.test(m)?'Sunucu şu an yoğun, veriler geç geliyor.':m}
+function panelOk(){PERR_N=0;clearTimeout(PERR_T);const b=document.getElementById('perr');if(b)b.remove()}
+function panelErr(e,retry,keep){clearTimeout(PERR_T);PERR_N++;let w=Math.min(60,10*PERR_N);const msg=perrMsg(e);
+  if(keep){let b=document.getElementById('perr');if(!b){b=document.createElement('div');b.id='perr';b.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:8px 14px;border-radius:10px;background:rgba(120,30,30,.92);border:1px solid rgba(255,140,140,.6);color:#ffe3e3;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)';document.body.appendChild(b)}
+    b.textContent='⚠️ '+msg+' Ekrandaki veriler son başarılı güncellemeden. '+w+' sn sonra tekrar denenecek.'}
+  else{$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${ESCP(msg)}</p><p class="muted" id="perrc">${w} sn sonra kendiliğinden tekrar denenecek.</p><button class="btn" id="perrb">Şimdi dene</button></div>`;
+    $('#perrb').onclick=()=>{clearTimeout(PERR_T);retry()};
+    const tk=setInterval(()=>{w--;const c=document.getElementById('perrc');if(!c||w<=0)return clearInterval(tk);c.textContent=w+' sn sonra kendiliğinden tekrar denenecek.'},1000)}
+  PERR_T=setTimeout(()=>{if(!document.hidden)retry();else PERR_N--},Math.min(60,10*PERR_N)*1000)}
+const ESCP=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 
 /* ---------- grafikler ---------- */
 const tip=$('#tip');function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY-tip.offsetHeight-10)+'px'}
@@ -382,7 +397,7 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
   const K={inst:t.installs_period!=null?t.installs_period:sum('installs'),act:t.active_period!=null?t.active_period:null,avgDau:Math.round(sum('dau')/ND),
     mat:t.matches_period!=null?t.matches_period:sum('matches'),ses:t.sessions_period!=null?t.sessions_period:sum('sessions'),ply:t.players_period||0,sig:t.signed_period!=null?t.signed_period:null};
   const NEED16=!NO_RANGE&&t.active_period==null;
-  const coh=(j.cohorts||[]);const avg=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
+  const coh=(j.cohorts||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));/* retention: eskiden yeniye, en yeni en altta */const avg=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
   const cell=(v,s)=>{if(v==null)return '<td class="muted">·</td>';const p=pct(v,s);return `<td style="background:rgba(${css('--heat')},${(0.08+0.8*Math.min(1,p/60)).toFixed(2)})" class="h" title="${fmt(v)} / ${fmt(s)}">${p}%</td>`};
   $('#app').innerHTML=`<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL} (${fmt(j.days)} gün) · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Hazır dönem">${[1,3,7,14,30,60,90].map(d=>`<button data-d="${d}" aria-pressed="${RG.d===d}">${d} gün</button>`).join('')}</div>
@@ -648,9 +663,9 @@ let LL_BUSY=false;
 async function loadLive(){if(!KEY)return gate();if(MODE!=='tv'||LL_BUSY)return;LL_BUSY=true;
   try{let j;try{j=await rpc('analytics_live',{p_key:KEY});LIVE_FALLBACK=false}catch(e){if(badKey(e)||!missing(e))throw e;LIVE_FALLBACK=true;j=fromRange(await rpc('analytics_range',{p_key:KEY,p_from:null,p_to:null}))}
     try{const o=await rpc('analytics_opens',{p_key:KEY});j.opens=o.opens;j.opens_y_now=o.opens_y_now;j.openers=o.openers}catch(e){if(badKey(e))throw e;j.opens=undefined}
-    LAST_OK=Date.now();renderLive(j);loadRev()}
+    LAST_OK=Date.now();renderLive(j);panelOk();loadRev()}
   catch(e){if(badKey(e)){try{localStorage.removeItem('degpanel.key')}catch(_){}KEY='';return gate('Şifre yanlış.')}
-    if(!TVB){$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${String(e.message||e)}</p><button class="btn" onclick="loadLive()">Tekrar dene</button></div>`}stamp()}finally{LL_BUSY=false}}
+    panelErr(e,loadLive,!!TVB);stamp()}finally{LL_BUSY=false}}
 /* 1.1.0: uygulama içi satın alma geliri (v35). Tutarlar USD, Apple kesintisi öncesi. */
 /* v22b: rapor ekranında platform dağılımı (v37 SQL) */
 async function loadPlatR(){const el=$('#rgplat');if(!el)return;try{const {f,t}=rgDates();const P=await rpc('analytics_platforms',{p_key:KEY,p_from:f,p_to:t});
@@ -924,7 +939,7 @@ async function liveStrip(){const el=$('#lstrip');if(!el||!KEY)return;try{const j
 setInterval(()=>{if(KEY&&MODE!=='tv'&&!document.hidden)liveStrip()},30000);
 
 /* Detaylı mod: yeni kartlar */
-function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=j.cohorts||[],fun=j.funnel||[];
+function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=(j.cohorts||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day))),fun=j.funnel||[];
   const avgC=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
   const act=daily.filter(d=>+d.dau>0),first=act.length?daily.indexOf(act[0]):-1,past=first<0?[]:daily.slice(first,-1).slice(-7),life=first<0?0:daily.length-first;
   const dauAvg=past.length?past.reduce((a,d)=>a+(+d.dau||0),0)/past.length:0,stick=life>=8&&t.mau?Math.round(1000*dauAvg/t.mau)/10:null;
