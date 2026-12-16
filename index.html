@@ -541,7 +541,7 @@ function setMode(m){MODE=m;try{localStorage.setItem('degpanel.mode',m)}catch(e){
   if(m==='globe'){GLB=false;wake(true);loadGlobe()}else if(m==='tv'){TVB=false;wake(true);loadLive()}else{wake(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#app').innerHTML='';load()}}
 const FWOFF=()=>{try{return localStorage.getItem('degp.fwOff')==='1'}catch(e){return false}};
 const fwTog=()=>`<button class="fwtog" type="button" aria-pressed="${!FWOFF()}" title="Yeni olay kartları, ses ve satış kutlaması">${FWOFF()?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'}</button>`;
-const modeSeg=()=>fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
+const modeSeg=()=>'<button type="button" class="pv-open" data-pv="">Oyuncu geliri</button>'+fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
 const bindMode=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.querySelectorAll('.fwtog').forEach(b=>b.onclick=()=>{const off=!FWOFF();try{localStorage.setItem('degp.fwOff',off?'1':'0')}catch(e){}if(off&&window.__fwStop)__fwStop();document.querySelectorAll('.fwtog').forEach(x=>{x.setAttribute('aria-pressed',String(!off));x.textContent=off?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'})})};
 /* ================= KÜRE MODU: solda gerçek kıtalı noktalı dünya + günün satışı, sağda son olaylar =================
    Her olay (satın alma, yeni oyuncu, seviye, açılış...) ülkesinin üzerinde parlayan bir işaretle gösterilir.
@@ -887,6 +887,7 @@ function recCard(x){const s=x.snap,m=recSit(x),[o,ot]=recOpens(x),st=recStage(x)
     <div class="t2">${x.on?'<b style="color:#c8ffd6">Şu an oyunda</b>':'Son görülme '+RHM(x.last)+' ('+ago(x.last)+')'} · ${PF_N[x.pf]||'iOS'} ${RESC(x.v)}${x.apple?' · Apple hesabı':''}</div>
     <div class="t2">Bölüm <b>${STG(st)}</b>${x.top>st?` · en ileri ${STG(x.top)}`:''}${s&&s.pw?` · güç <b>${RCMP(s.pw)}</b>`:''}${s&&s.bench?` · tezgâh Sv. ${fmt(s.bench)}`:''}</div>
     <div class="t2">${recTotal(x,m)!=null?`Toplam <b>${recDur(recTotal(x,m))}</b> oynadı (bugün ${fmt(recToday(x,m))} dk)`:`Bugün ${fmt(recToday(x,m))} dk oynadı`} · ${fmt(o)} kez açtı (bugün ${fmt(ot)})</div>`;
+  if(/^[0-9a-f]{10}$/.test(x.k))h+='<button class="pv-open" data-pv="'+x.k+'" type="button">Geliri gör</button>';
   if(!s)return h+`<div class="no">Silah ve kaynak bilgisi yok: bu oyuncunun sürümü (${RESC(x.v)||'?'}) bunları göndermiyor. Oyunun bir sonraki sürümünden itibaren burada görünür.</div>`;
   const parts=String(s.parts||'').split(',').filter(Boolean).map(t=>t.split(':'));
   h+=`<h4>Araba parçaları</h4>${Object.keys(RSLOT).map(id=>{const p=parts.find(q=>q[0]===id),tr=p&&RTIER[+p[1]];
@@ -1098,6 +1099,213 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.ge
  renderBuys=function(r){const v=buys.apply(this,arguments), t=document.querySelector('#rgbuy .sub');
   if(t)t.textContent='En yeni üstte · Yerel tutar varsa gösterilir. Dolar sütunu ABD liste fiyatına göre brüt tahmindir.';
   return v;};
+})();
+</script>
+<style>
+button.pv-open,.tvh button.pv-open,#rtip button.pv-open{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(#ffe977,#ffbe38);color:#2b1b32;border:1px solid #ffe891;border-radius:9px;font:700 16px "Barlow Condensed",sans-serif;padding:7px 13px;box-shadow:0 3px #82421d;cursor:pointer;text-shadow:none;white-space:nowrap}
+.pv-open:before{content:"";width:14px;height:14px;background:linear-gradient(to top,#473050 42%,transparent 42%) 0 0/3px 100%,linear-gradient(to top,#473050 69%,transparent 69%) center/3px 100%,linear-gradient(#473050,#473050) right/3px 100%;background-repeat:no-repeat}
+#rtip button.pv-open{margin:9px 0 3px;font-size:15px}
+html:has(#pv[open]){overflow:hidden}
+#pv{color:#fff7e7;background:linear-gradient(144deg,#34254e,#1c172c 55%);border:1px solid #7b659e;border-radius:20px;padding:0;width:min(1180px,96vw);max-width:96vw;max-height:94dvh;box-shadow:0 22px 100px #0d071bbb;font:600 17px/1.27 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior:contain;margin:auto;text-align:left}
+#pv::backdrop{background:#0b0616c9;backdrop-filter:blur(4px)}
+#pv *{box-sizing:border-box}
+#pv .p-bar,#pv .p-tools,#pv .p-meta,#pv .p-pages{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#pv .p-bar{padding:18px 22px;background:linear-gradient(115deg,#402c61,#2a203f);border-bottom:1px solid #695382}
+#pv .p-title{margin-right:auto}
+#pv small,#pv .p-meta,#pv .p-caption{display:block;color:#cfc4e1;font:600 15px/1.4 "Barlow Condensed",sans-serif;text-transform:none;letter-spacing:.1px}
+#pv .p-title small{font-size:13px;letter-spacing:1.8px;color:#ffdc78;font-weight:700}
+#pv h2{margin:1px 0 0;font:400 clamp(23px,3vw,32px)/1.1 "Lilita One",sans-serif;color:#fff3dc;letter-spacing:.15px;text-shadow:0 2px #201736}
+#pv button,#pv select,#pv input{border:1px solid #655287;border-radius:9px;background:#241c38;color:#fff6e2;font:600 16px "Barlow Condensed",sans-serif;min-height:37px;padding:7px 10px;max-width:100%;text-shadow:none}
+#pv button,#pv select{cursor:pointer}#pv button:hover,#pv select:hover{border-color:#ffd23f;color:#ffd23f}
+#pv :focus-visible{outline:2px solid #ffdb68;outline-offset:2px}
+#pv button:disabled{opacity:.4;cursor:default}
+#pv .p-inner{padding:16px 22px 20px}
+#pv .p-tools{margin-bottom:14px;gap:8px}
+#pv input[type=search]{flex:1;min-width:150px}
+#pv input::placeholder{color:#b4aac7}
+#pv .p-rate{display:flex;gap:6px;align-items:center;color:#d4cada;font-size:15px}
+#pv #pv-rate{width:82px}#pv #pv-fx{color:#ffdf74}
+#pv #pv-clear{font-size:24px;padding:0;width:38px}
+#pv #pv-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#pv article{border:1px solid #5f507e;background:#2c2342;border-radius:13px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+#pv article:last-child{background:linear-gradient(120deg,#263c40,#203238);border-color:#41796e}
+#pv article b{display:block;font:400 clamp(19px,2.3vw,28px)/1.3 "Lilita One",sans-serif;color:#ffdc72;margin:3px 0}
+#pv article:last-child b,#pv .p-gain{color:#82efba}
+#pv .p-meta{display:flex;justify-content:space-between;margin:13px 0 9px;gap:3px 10px}
+#pv #pv-list{max-height:46dvh;overflow:auto;border:1px solid #584573;border-radius:12px;background:#211a33;scrollbar-color:#68558b #241b37}
+#pv table{border-collapse:separate;border-spacing:0;width:100%;min-width:0;font:inherit;letter-spacing:0}
+#pv th,#pv td{text-align:right;border:0;border-bottom:1px solid #493a60;padding:10px 12px;white-space:normal;background:transparent;vertical-align:middle}
+#pv th{position:sticky;top:0;z-index:1;background:#3b2d56;color:#ffda72;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.35px}
+#pv tr:last-child td{border:0}
+#pv th:first-child,#pv td:first-child,#pv th:nth-child(2),#pv td:nth-child(2){text-align:left}
+#pv td:first-child{max-width:195px;overflow-wrap:anywhere}#pv td:nth-child(2){max-width:210px}
+#pv td b{font-weight:700}#pv td small{font-size:14px;line-height:1.22;margin-top:3px}
+#pv tbody tr:hover{background:#312544}
+#pv .p-empty{padding:26px 14px;text-align:center;color:#d4c9e8}
+#pv .p-pages{justify-content:flex-end;font-size:15px;margin-top:8px}
+#pv .p-caption{margin-top:10px;max-width:1020px}
+#pv #pv-state:not(:empty){display:block;padding:20px 2px;color:#ffdf95}
+#pv [hidden]{display:none!important}
+@media(max-width:860px){
+#pv .p-bar,#pv .p-inner{padding:13px}
+#pv #pv-cards{grid-template-columns:1fr 1fr;gap:7px}
+#pv article{padding:10px}
+#pv table,#pv tbody{display:block}#pv thead{display:none}#pv #pv-list{max-height:none;border:0;background:none}
+#pv tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 13px;border:1px solid #534368;border-radius:12px;margin-bottom:9px;padding:13px;background:#292039}
+#pv tbody td,#pv tbody td:first-child,#pv tbody td:nth-child(2){display:block;max-width:unset;border:0;padding:0;text-align:left;overflow-wrap:anywhere}
+#pv td:before{content:attr(data-t);display:block;font-size:14px;color:#c0b3d3;margin-bottom:2px}
+#pv td:first-child:before{display:none}#pv td:first-child{color:#ffdb72;font-size:19px}
+#pv .p-title{flex:1 0 72%}#pv #pv-clear{order:0}#pv #pv-period,#pv #pv-refresh{order:1}#pv #pv-period{flex:1}
+#pv .p-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#pv .p-tools>*{width:100%;min-width:0}#pv #pv-rate{min-width:0;width:65px;flex:1}#pv input[type=search]{min-width:0}#pv .p-tools #pv-sort{grid-column:1 / -1}#pv .p-rate{font-size:14px;gap:4px}
+#pv .p-bar{gap:8px}#pv .p-meta{margin:10px 1px}
+}
+</style>
+<dialog id="pv" aria-labelledby="pv-heading">
+ <div class="p-bar"><div class="p-title"><small>DEAD END GARAGE</small><h2 id="pv-heading">Oyuncu geliri</h2></div>
+  <select id="pv-period" aria-label="Dönem"><option value="all">Tüm zamanlar</option><option value="today">Bugün</option><option value="y">Dün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="panel">Paneldeki tarih aralığı</option></select>
+  <button type="button" id="pv-refresh">Yenile</button><button type="button" id="pv-clear" aria-label="Kapat">×</button>
+ </div>
+ <div class="p-inner">
+  <div class="p-tools"><input type="search" id="pv-search" aria-label="Oyuncu ara" placeholder="Ad veya kod" autocomplete="off">
+   <select id="pv-cc" aria-label="Ülke"><option value="">Tüm ülkeler</option></select>
+   <select id="pv-sort" aria-label="Sıralama"><option value="total">Toplam gelire göre</option><option value="reward">Ödül sayısına göre</option><option value="imp">Gösterime göre</option><option value="ad">Reklam gelirine göre</option><option value="buy">Satın alma tutarına göre</option></select>
+   <label class="p-rate">1 USD = <input type="text" inputmode="decimal" maxlength="10" id="pv-rate" placeholder="Kur gir" aria-label="Dolar kuru"> TL</label><button type="button" id="pv-fx">Kuru getir</button>
+  </div>
+  <div id="pv-state" role="status"></div>
+  <div id="pv-data" hidden>
+   <div id="pv-cards"></div>
+   <div class="p-meta"><span id="pv-count" aria-live="polite"></span><span id="pv-asof"></span></div>
+   <div id="pv-list"></div><div class="p-pages" id="pv-pages" hidden><button id="pv-prev">Önceki</button><span id="pv-page"></span><button id="pv-next">Sonraki</button></div>
+   <div class="p-caption" id="pv-info"></div>
+  </div>
+ </div>
+</dialog>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById('pv'+(id?'-'+id:''));
+const dlg=el(),search=el('search'),region=el('cc'),period=el('period'),rate=el('rate'),sort=el('sort');
+const labels={scrap:'Hurda',bench:'Tezgâh',speed:'Hız',away:'Uzakta kazanç',wall:'Zor bölüm',gems:'Elmas',key:'Anahtar',crate:'Sandık',other:'Diğer'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const num=n=>Number(n).toLocaleString('tr-TR');
+const decimal=n=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:6});
+const curr=c=>/^[A-Z]{3}$/.test(c||'');
+const money=(amt,c)=>(amt>0&&amt<0.000001?'&lt;0,000001':amt<0.01?decimal(amt):amt.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:amt<1?4:2}))+' '+(c==='TRY'?'TL':esc(c));
+const add=(map,k,n)=>map.set(k,(map.get(k)||0)+n);
+const bag=()=>({spots:new Map(),ads:new Map(),local:new Map(),reward:0,imp:0,paid:0,precise:0,buys:0,buy:0,missing:0});
+const best=m=>Array.from(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'tr'));
+const fmtMap=m=>[...m].map(([c,v])=>money(v,c)).join(' + ')||'—';
+const trDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'});
+const clock=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
+const fx=()=>{const v=Number(rate.value.trim().replace(',','.'));return v>0&&v<100000?v:0};
+let rateDate='',rows=[],page=0,serial=0,stamp='',rangeText='',pageSize=25;
+function accumulate(r,parts){
+ for(const [type,code,n,amt,local,missing] of parts){
+  if(type==='reward'){r.reward+=n;add(r.spots,Object.hasOwn(labels,code)?labels[code]:labels.other,n)}
+  if(type==='ad'){r.imp+=n;if(curr(code)&&amt!=null){r.paid+=n;r.precise+=Number(local)||0;add(r.ads,code,amt/1000000)}}
+  if(type==='buy'){r.buys+=n;r.buy+=amt;r.missing+=missing||0;if(curr(code)&&local!=null)add(r.local,code,local)}
+ }
+ return r;
+}
+function values(r,price){
+ const ad=new Map();
+ for(const [cc,v] of r.ads)if(price&&cc==='USD')add(ad,'TRY',v*price);else add(ad,cc,v);
+ const combined=new Map(ad),iap=price?money(r.buy*price,'TRY'):money(r.buy,'USD');
+ if(r.buys>r.missing)add(combined,price?'TRY':'USD',r.buy*(price||1));
+ const shown=r.paid>0,known=r.buys>r.missing;
+ const note=[r.reward&&!r.imp?'Reklam ölçülmedi':r.imp>r.paid||r.reward>r.imp?'Kısmi reklam verisi':'',r.missing?'Eksik fiyat':''].filter(Boolean).join(' · ');
+ const val=m=>m.size===1?[...m.values()][0]:-1;
+ return {ad:val(ad),total:val(combined),ads:shown?fmtMap(ad):'—',sum:fmtMap(combined),iap:known?iap:'—',note,adMap:ad,
+   adDetail:r.imp?num(r.paid)+' / '+num(r.imp)+' tutar bildirildi':r.reward?'Ölçüm yok':'',
+   buyDetail:r.buys?num(r.buys)+' alışveriş'+(r.local.size?' · '+fmtMap(r.local):''):'Satın alma yok'};
+}
+function redraw(){
+ const price=fx(),s=search.value.trim().toLocaleLowerCase('tr-TR'),field=sort.value;
+ const list=rows.filter(r=>(!region.value||region.value===r.cc)&&(!s||r.k.includes(s.toLowerCase())||(r.n||'Misafir').toLocaleLowerCase('tr-TR').includes(s)));
+ const a=bag();
+ for(const r of list){accumulate(a,r.parts);r.v=values(r,price)}
+ const v=values(a,price),top=best(a.spots)[0];
+ const currencies=new Set(list.flatMap(r=>[...r.v.adMap.keys()]));
+ if(field==='total'&&a.buys>a.missing)currencies.add(price?'TRY':'USD');
+ const mixed=(field==='ad'||field==='total')&&currencies.size>1;
+ const score=r=>mixed?r.reward:field==='ad'||field==='total'?r.v[field]:r[field];
+ list.sort((x,y)=>score(y)-score(x)||y.reward-x.reward||y.imp-x.imp||x.k.localeCompare(y.k));
+ const card=(label,amount,caption)=>'<article><small>'+label+'</small><b>'+amount+'</b><small>'+caption+'</small></article>';
+ el('cards').innerHTML=card('Reklamla alınan ödül',num(a.reward),top?'En çok '+esc(top[0])+' · '+num(top[1]):'Bu seçimde ödül yok')+
+ card('Reklam geliri',v.ads,v.adDetail||'Gösterim kaydı yok')+
+ card('Satın alma · brüt tahmin',v.iap,num(a.buys)+' alışveriş · '+num(list.filter(r=>r.buys).length)+' alıcı')+
+ card(period.value==='all'?'Toplam oyuncu değeri':'Dönem toplamı',v.sum,v.note||'Bildirilen gelir · brüt tahmin');
+ el('count').textContent=num(list.length)+' oyuncu · '+(a.imp?num(a.imp)+' kayıtlı gösterim':'Gösterim verisi yok')+' · '+rangeText;
+ el('asof').textContent=stamp+' TSİ'+(price?' · 1 USD ≈ '+decimal(price)+' TL'+(rateDate?' ('+rateDate+')':' (manuel)'):'');
+ const heads=['Oyuncu','Reklam ödülleri','Gösterim','Reklam geliri','Satın alma','Toplam'];
+ const cell=(i,title,detail='')=>'<td data-t="'+heads[i]+'"><b'+(i===5?' class="p-gain"':'')+'>'+title+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</td>';
+ const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages-1);
+ const body=list.slice(page*pageSize,(page+1)*pageSize).map(r=>{
+  const z=r.v;
+  return '<tr>'+cell(0,esc(r.n||'Misafir'),esc(r.cc==='??'?'Bölge yok':ccName(r.cc))+' · '+esc(r.pf==='ios'?'iOS':r.pf)+'<br>#'+esc(r.k))+
+  cell(1,num(r.reward),best(r.spots).map(([k,n])=>esc(k)+' '+num(n)).join(' · '))+
+  cell(2,r.imp?num(r.imp):'—',r.paid?(r.precise?num(r.precise)+' kesin tutar':'Tahmini tutar'):'')+
+  cell(3,z.ads,z.adDetail)+cell(4,z.iap,z.buyDetail)+cell(5,z.sum,z.note)+'</tr>';
+ }).join('');
+ el('list').innerHTML=body?'<table aria-label="Oyuncu bazında gelir"><thead><tr>'+heads.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>':'<div class="p-empty">Bu seçimde reklam veya satın alma kaydı bulunamadı.</div>';
+ el('list').scrollTop=0;
+ el('pages').hidden=pages===1;el('page').textContent=(page+1)+' / '+pages;el('next').disabled=page+1>=pages;el('prev').disabled=!page;
+ const measured=a.paid&&v.adMap.size===1?(' Tutarı bildirilen gösterimlerin eBGBM’si '+fmtMap(new Map([...v.adMap].map(([k,n])=>[k,1000*n/a.paid])))+'.'):'';
+ el('info').innerHTML=(mixed?'<b>Farklı para birimleri ayrı tutuldu. Sıralama ödül sayısına göre. TL için kur gir.</b> ':'')+
+ 'Her satır bir kurulumu gösterir. Ülke cihazın son bölgesidir. Ödüller yalnız reklamla kazanılanları kapsar. Eski sürümlerde gösterim ve reklam tutarı kaydedilmedi. “—” veri olmadığını belirtir.'+measured+
+ ' Toplam, AdMob’un bildirdiği tutarlarla satın almaların ABD liste fiyatını içerir. Eksik tutarlar toplama girmez. Yerel satış fiyatı bilgi amaçlıdır.'+
+ (price?' TL karşılığı tüm döneme tek kurla uygulanır.':'')+(rateDate?' Kur kaynağı Frankfurter.':'');
+}
+async function fetchRows(){
+ const key=KEY;if(!key)return dlg.close();
+ const id=++serial,td=trDate.format(new Date()),mode=period.value;
+ const {f,t}=mode==='panel'?rgDates():mode==='all'?{f:null,t:null}:mode==='y'?{f:addDays(td,-1),t:addDays(td,-1)}:{f:mode==='today'?td:addDays(td,1-Number(mode)),t:td};
+ const date=s=>s.split('-').reverse().join('.');
+ rangeText=f?(f===t?date(f):date(f)+' – '+date(t)):'Tüm zamanlar';
+ el('data').hidden=true;el('state').textContent='Oyuncu kayıtları yükleniyor…';el('refresh').disabled=true;
+ try{
+  const result=await rpc('analytics_player_value',{p_key:key,p_from:f,p_to:t});
+  if(serial!==id||!dlg.open)return;
+  if(key!==KEY)return dlg.close();
+  if(!Array.isArray(result))throw Error('invalid');
+  rows=result.map(x=>accumulate({...bag(),...x,cc:/^[A-Z]{2}$/.test(x.cc)?x.cc:'??'},x.parts));
+  const before=region.value;
+  region.innerHTML='<option value="">Tüm ülkeler</option>';
+  for(const c of [...new Set(rows.map(r=>r.cc))].sort((a,b)=>ccName(a).localeCompare(ccName(b),'tr')))region.add(new Option(c==='??'?'Bölge yok':ccName(c),c));
+  if(rows.some(r=>r.cc===before))region.value=before;
+  page=0;stamp=clock();redraw();el('state').textContent='';el('data').hidden=false;
+ }catch(err){
+  if(serial!==id)return;
+  el('state').textContent=/bad_key/.test(err.message)?'Panel oturumunu yeniden aç.':'Gelir kayıtları alınamadı. Bağlantını kontrol edip Yenile’ye bas.';
+ }finally{if(id===serial)el('refresh').disabled=false}
+}
+function launch(code){
+ if(!KEY||dlg.open)return;
+ if(typeof recHide==='function')recHide(true);
+ search.value=code||'';region.value='';period.value='all';
+ dlg.showModal();dlg.scrollTop=0;fetchRows()
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)launch(b.dataset.pv)});
+el('clear').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{serial++;rows=[];el('list').replaceChildren();el('cards').replaceChildren();el('data').hidden=true;search.value='';el('count').textContent='';el('info').textContent='';region.options.length=1});
+const reset=()=>{page=0;redraw()};
+el('refresh').onclick=fetchRows;period.onchange=fetchRows;sort.onchange=region.onchange=search.oninput=reset;
+el('prev').onclick=()=>{if(page>0)page--;redraw()};el('next').onclick=()=>{page++;redraw()};
+rate.oninput=()=>{rateDate='';el('fx').textContent='Kuru getir';reset()};
+el('fx').onclick=async()=>{
+ const b=el('fx');b.disabled=true;b.textContent='Alınıyor…';const prev=rate.value;
+ try{
+  const res=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY',{referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(7000)});
+  const j=await res.json();if(!res.ok||j.base!=='USD'||!(j.rates.TRY>0&&j.rates.TRY<100000)||!/^\d{4}-\d{2}-\d{2}$/.test(j.date))throw Error('rate');
+  if(rate.value===prev){rate.value=String(j.rates.TRY).replace('.',',');rateDate=j.date.split('-').reverse().join('.');if(dlg.open)reset()}
+  b.textContent='Kuru getir'
+ }catch(_){b.textContent='Kur alınamadı · Elle gir'}finally{b.disabled=false}
+};
+new MutationObserver(()=>{if(dlg.open&&!KEY)dlg.close()}).observe(document.getElementById('app'),{childList:true});
+if(new URLSearchParams(location.search).has('gelir')){
+ const openWhenReady=()=>{if(!KEY||!document.querySelector('#app [data-pv]'))return false;launch('');return true};
+ if(!openWhenReady()){const obs=new MutationObserver(()=>{if(openWhenReady())obs.disconnect()});obs.observe(document.getElementById('app'),{childList:true,subtree:true})}
+}
 })();
 </script>
 </body>
