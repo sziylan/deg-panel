@@ -588,7 +588,8 @@ async function splitLoad(){
  }catch(e){
   if(id!==splitSerial||KEY!==key)return;
   if(missing(e)&&!badKey(e)){splitOff=Date.now()+300000;return}
-  splitBad={ask,at:Date.now()};if(detail)splitOld(same);
+  const again=splitBad&&splitBad.ask===ask,bad=splitBad={ask,at:again&&splitBad.was||Date.now()};if(detail)splitOld(same);
+  if(!again)setTimeout(()=>{if(splitBad===bad&&KEY===key){const last=splitLast;bad.was=bad.at;bad.at=0;splitLoad();splitLast=last}},20000);
  }
 }
 function reportHeader(j,PL,RF,RT,TD,partial){return `<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL} (${fmt(j.days)} gün) · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla · ${partial?'Canlı veriler 30 sn’de bir':'3 dk’da bir yenilenir'}</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
