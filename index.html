@@ -333,6 +333,12 @@ header.dhdr .dst{font-size:clamp(12px,.9vw,15px)}
 .retScroll .tbl td{padding-block:7px;font-variant-numeric:tabular-nums}
 @media(max-width:680px){.retValues{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.retValues>div{padding:7px}.retValues small{font-size:12px}.retValues strong{font-size:18px}#retReport .seg{height:auto}#retReport .retScroll .tbl{min-width:460px}}
 </style>
+<style>.retPf{margin:0 0 12px}.retPf td:first-child,.splitT td:first-child{white-space:normal}.retPf .on td{font-weight:700}.retPf small,.splitT small{color:var(--tx3);font-weight:400}
+.retPf svg,.splitT svg{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+.splitChips{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;color:var(--tx2)}.splitChips b{color:var(--tx)}
+#splitReport{margin-bottom:14px}#splitReport .grid{margin:14px 0 0}#splitReport h3{margin:0 0 6px;font-size:14px}
+@media (max-width:520px){.retPf th,.retPf td,.splitT th,.splitT td{padding:6px 4px}.retPf small,.splitT small{display:block}.retPf svg{display:none}}
+</style>
 </head>
 <body>
 <div id="tip"></div>
@@ -422,7 +428,7 @@ function retGroup(j){
 }
 function retDisplay(j,old=false){
  const box=$('#retReport');if(!box)return;
- const {rows,summary}=retGroup(j),tv=MODE==='tv';
+ const tv=MODE==='tv',split=!tv&&j.cohorts.some(c=>c.pf),{rows,summary}=retGroup(retOnly(j,tv?'all':retPf)),whole=retGroup(retOnly(j,'all')).summary;
  const display=m=>m.n?'%'+TRN(m.v):m.wait;
  const first=rows.at(-1),range=first?retLabel(first.day)+' – '+retLabel(rows[0].day):'Kurulum yok';
  const scope=tv||!retSelect?'Son 60 gün':'Panel dönemi';
@@ -436,21 +442,23 @@ function retDisplay(j,old=false){
  const table=rows.map(c=>`<tr><td>${retLabel(c.day)}</td><td>${fmt(c.size)}</td>${retentionDays.map(k=>entry(c,k)).join('')}</tr>`).join('');
  const pos=box.querySelector('.retScroll');
  const scroll=[pos?.scrollTop||0,pos?.scrollLeft||0];
- box.innerHTML=`<div class="retHead"><h2>Retention (geri dönme oranı)</h2>${tv?'<button type="button" class="btn" id="retOpen">Günlük tablo</button>':`<div class="seg"><button type="button" data-ret="all" aria-pressed="${!retSelect}">Son 60 gün</button><button type="button" data-ret="range" aria-pressed="${retSelect}">Panel dönemi</button></div>`}</div>
+ box.innerHTML=`<div class="retHead"><h2>Retention (geri dönme oranı)</h2>${tv?'<button type="button" class="btn" id="retOpen">Günlük tablo</button>':`<div class="seg"><button type="button" data-ret="all" aria-pressed="${!retSelect}">Son 60 gün</button><button type="button" data-ret="range" aria-pressed="${retSelect}">Panel dönemi</button></div>${split?retPick():''}`}</div>
+ ${split?retThree(j):''}
  <p class="sub">${stamp} · Yalnızca ölçüm günü tamamlanan kurulumlar · Türkiye saati</p>
  <div class="retValues">${head}</div>
  ${old?'<p role="status">Son güncelleme alınamadı. Önceki sonuçlar gösteriliyor. <button id="retRetry" class="btn">Yenile</button></p>':''}
  ${tv?'':`<p class="sub">D7, kurulumdan tam 7 gün sonra dönenlerin oranıdır. * Bugün hâlâ değişiyor ve ortalamaya dahil değil. — Ölçüm günü gelmedi.</p>
  <div class="scroll retScroll"><table class="tbl"><thead><tr><th>Kurulum günü</th><th>Kurulum</th>${retentionDays.map(k=>'<th>D'+k+'</th>').join('')}</tr></thead><tbody>${table||'<tr><td colspan="7">Bu dönemde kurulum yok.</td></tr>'}</tbody></table></div>`}`;
  const s=box.querySelector('.retScroll');if(s){s.scrollTop=scroll[0];s.scrollLeft=scroll[1]}
+ box.querySelectorAll('[data-retpf]').forEach(b=>b.onclick=()=>{retPf=b.dataset.retpf;retDisplay(j,old)});
  box.querySelectorAll('[data-ret]').forEach(b=>b.onclick=()=>{retSelect=b.dataset.ret==='range';retLoad(true)});
  const open=$('#retOpen');if(open)open.onclick=()=>{retSelect=false;setMode('detail');$('#retReport')?.scrollIntoView({block:'start'})};
  const retry=$('#retRetry');if(retry)retry.onclick=()=>retLoad(true);
- const tile=$('#retTile');if(tile){tile.querySelector('b').textContent=display(summary[0]);tile.querySelector('em').textContent=scope+' · D7 '+display(summary[2])}
+ const tile=$('#retTile');if(tile){tile.querySelector('b').textContent=display(whole[0]);tile.querySelector('em').textContent=scope+' · D7 '+display(whole[2])}
  const scores=$('#retScores');if(scores){
    scores.textContent='Tutunma · '+stamp;
    const items=scores.nextElementSibling.children;
-   [0,2,4].forEach((i,a)=>{const m=summary[i],k='d'+m.k;
+   [0,2,4].forEach((i,a)=>{const m=whole[i],k='d'+m.k;
      items[a].outerHTML=scCard(k,['Ertesi gün (D1)','Bir hafta sonra (D7)','30 gün sonra (D30)'][a],m.v,'%',m.n?'hedef %'+BENCH[k][0]+'+ · orta %'+TRN(BENCH[k][1]):'İlk ölçüm · '+m.wait);
    });
  }
@@ -458,13 +466,13 @@ function retDisplay(j,old=false){
 async function retLoad(force=false){
  const el=$('#retReport');if(!el||!KEY||covered())return;
  const id=++retSerial,b=retSource(),now=retClock(),sig=JSON.stringify([b.p_from,b.p_to,now]);
- if(retDay!==now){for(const k of hot.keys())if(k.startsWith('analytics_retention_v1'))hot.delete(k);retDay=now}
+ if(retDay!==now){for(const k of hot.keys())if(k.startsWith('analytics_retention'))hot.delete(k);retDay=now}
  const cached=retHistory?.sig===sig?retHistory.data:null;
- if(force)for(const k of hot.keys())if(k.startsWith('analytics_retention_v1'))hot.delete(k);
+ if(force)for(const k of hot.keys())if(k.startsWith('analytics_retention'))hot.delete(k);
  if(cached)retDisplay(cached);else el.innerHTML='<h2>Retention (geri dönme oranı)</h2><p role="status">Geri dönüşler yükleniyor…</p>';
  retLast=Date.now();
  try{
-   const j=await rpc('analytics_retention_v1',b);
+   const j=await retFetch(b);
    if(id!==retSerial||!el.isConnected||KEY!==b.p_key)return;
    retDisplay(j);retHistory={sig,data:j};
  }catch(e){
@@ -477,6 +485,112 @@ async function retLoad(force=false){
  }
 }
 
+// iPhone and Android side by side. A server without the new functions leaves the page as it was.
+const PF3=[['all','Birleşik'],['ios','iPhone'],['android','Android']];
+let retPf='all',splitSerial=0,splitLast=0,splitData=null,splitNow=null,splitOff=0,splitBad=null;
+function resetSplit(){splitSerial++;splitLast=0;splitData=null;splitNow=null;splitOff=0;splitBad=null;retPf='all'}
+const pfName=k=>(k==='all'?'':PF_SVG[k])+PF3.find(x=>x[0]===k)[1];
+// The retention rows of one platform; "all" adds the platforms of a day together.
+function retOnly(j,pf){
+ if(!j.cohorts.some(c=>c.pf))return j;
+ const days=new Map();
+ for(const c of j.cohorts){
+  if(pf!=='all'&&c.pf!==pf)continue;
+  const d=days.get(c.day);
+  if(!d){days.set(c.day,{...c,pf:undefined});continue}
+  d.size+=c.size;for(const k of retentionDays)d['d'+k]=c['d'+k]==null||d['d'+k]==null?null:d['d'+k]+c['d'+k];
+ }
+ return {...j,cohorts:[...days.values()]};
+}
+function retThree(j){
+ if(!j.cohorts.some(c=>c.pf))return '';
+ const cell=m=>m.n?`<td title="${fmt(m.back)} / ${fmt(m.n)}">%${TRN(m.v)} <small>${fmt(m.back)}/${fmt(m.n)}</small></td>`:`<td class="muted">${m.wait}</td>`;
+ return `<div class="scroll"><table class="tbl retPf"><thead><tr><th>Cihaz</th><th>Kurulum</th>${retentionDays.map(k=>'<th>D'+k+'</th>').join('')}</tr></thead><tbody>${PF3.map(([k])=>{
+  const {rows,summary}=retGroup(retOnly(j,k));
+  return `<tr class="${k===retPf?'on':''}"><td>${pfName(k)}</td><td>${fmt(rows.reduce((s,c)=>s+c.size,0))}</td>${summary.map(cell).join('')}</tr>`}).join('')}</tbody></table></div>`;
+}
+const retPick=()=>`<div class="seg" role="group" aria-label="Cihaz">${PF3.map(([k,n])=>`<button type="button" data-retpf="${k}" aria-pressed="${k===retPf}">${n}</button>`).join('')}</div>`;
+async function retFetch(b){
+ if(Date.now()>=splitOff){
+  try{return await rpc('analytics_retention_pf_v1',b)}
+  catch(e){if(badKey(e)||!missing(e))throw e;splitOff=Date.now()+300000}
+ }
+ return rpc('analytics_retention_v1',b);
+}
+// Everybody who is signed in: Apple on the iPhone, Google Play Games on Android.
+const splitAcc=()=>splitNow?{ios:+splitNow.pf.ios?.acc||0,android:+splitNow.pf.android?.acc||0}:null;
+function accTiles(){
+ const a=splitAcc();if(!a||!splitData)return;
+ const put=(id,v,em)=>{const b=$('#'+id);if(!b)return;b.textContent=v;const e=b.parentNode.querySelector('em');if(e)e.textContent=em};
+ const total=Object.values(splitNow.pf).reduce((s,x)=>s+x.total,0),guest=Math.max(0,total-a.ios-a.android);
+ put('d_gla',fmt(a.ios+a.android),'Apple '+fmt(a.ios)+' · Google '+fmt(a.android));
+ const p=Object.values(splitData.pf),act=p.reduce((s,x)=>s+x.act,0),sig=p.reduce((s,x)=>s+x.acc_act,0);
+ put('d_sig',fmt(sig),act?TRN(pct(sig,act))+'% aktiflerin':'dönemde oynayan');
+ put('d_gst',fmt(guest),'dönemde oynayan: '+fmt(Math.max(0,act-sig)));
+}
+function splitDraw(j,old){
+ const box=$('#splitReport');if(!box)return;
+ const none={total:0,fresh:0,fresh_today:0,act:0,today:0,online:0,acc:0,acc_act:0,acc_fresh:0,acc_new:0,acc_today:0,st3:0,st5:0,st11:0,tap:0,buy_tap:0,buy_fail:0,buy_fail_u:0,ads:0,ads_u:0,ad_fail:0,sales:0,buyers:0};
+ const of={ios:{...none,...j.pf.ios},android:{...none,...j.pf.android}},all={...none};
+ for(const x of Object.values(j.pf))for(const k in none)all[k]+=+x[k]||0;
+ of.all=all;
+ const share=(a,b)=>b?` <small>%${TRN(pct(a,b))}</small>`:'',row=(name,sub,f)=>`<tr><td>${name}${sub?` <small>${sub}</small>`:''}</td>${PF3.map(([k])=>`<td>${f(of[k])}</td>`).join('')}</tr>`;
+ const period=j.from===j.to?retLabel(j.from):retLabel(j.from)+' – '+retLabel(j.to),n=x=>fmt(x);
+ const line=(name,k)=>{const day=[...new Set(j.daily.map(x=>x.day))].sort(),get=pf=>day.map(d=>+(j.daily.find(x=>x.day===d&&x.pf===pf)||{})[k]||0);return [day,[{n:'iPhone',c:'--s1',v:get('ios')},{n:'Android',c:'--s2',v:get('android')}],name]};
+ const chart=j.daily.length>2;
+ box.innerHTML=`<h2>iPhone ve Android</h2><p class="sub">Dönem: ${period} · “bugün” ve “toplam” satırları dönemden etkilenmez</p>
+ ${old?'<p role="status">Son güncelleme alınamadı. Önceki sonuçlar gösteriliyor.</p>':''}
+ <div class="scroll"><table class="tbl splitT"><thead><tr><th></th>${PF3.map(([k])=>`<th>${pfName(k)}</th>`).join('')}</tr></thead><tbody>
+ ${row('Şu an oyunda','',x=>n(x.online))}
+ ${row('Bugün oynayan','',x=>n(x.today))}
+ ${row('Bugün kurulum','',x=>n(x.fresh_today))}
+ ${row('Bugün hesap açan','',x=>n(x.acc_today))}
+ ${row('Toplam kurulum','',x=>n(x.total))}
+ ${row('<b>Toplam hesap</b>','Apple / Google Play Games ile bağlı',x=>`<b>${n(x.acc)}</b>`+share(x.acc,x.total))}
+ ${row('Dönemde kurulum','',x=>n(x.fresh))}
+ ${row('Kuranlardan hesap açan','dönemde kuranlar',x=>n(x.acc_fresh)+share(x.acc_fresh,x.fresh))}
+ ${row('Dönemde oynayan','',x=>n(x.act))}
+ ${row('1-3’e ulaşan','dönemde kuranlar',x=>n(x.st3)+share(x.st3,x.fresh))}
+ ${row('1-5’e ulaşan','dönemde kuranlar',x=>n(x.st5)+share(x.st5,x.fresh))}
+ ${row('2-1’e ulaşan','dönemde kuranlar',x=>n(x.st11)+share(x.st11,x.fresh))}
+ ${row('Satın alma','alan oyuncu',x=>n(x.sales)+` <small>${n(x.buyers)} kişi</small>`)}
+ ${row('Ödeme hatası','vazgeçen ve onay bekleyen hariç',x=>n(x.buy_fail)+` <small>${n(x.buy_fail_u)} kişi</small>`)}
+ ${row('İzlenen ödüllü reklam','VIP ve kart hariç',x=>n(x.ads)+` <small>${n(x.ads_u)} kişi</small>`)}
+ ${row('Tamamlanmayan reklam','',x=>n(x.ad_fail))}
+ </tbody></table></div>
+ ${j.countries.length?`<div class="splitChips"><span>Android kurulum ülkeleri:</span>${j.countries.map(c=>`<span>${ESCP(c.cc?ccShort(c.cc):'Bölge yok')} <b>${fmt(c.n)}</b></span>`).join('')}</div>`:''}
+ ${j.versions.length?`<div class="splitChips"><span>Oynanan Android sürümleri:</span>${j.versions.map(c=>`<span>${ESCP(c.v||'bilinmiyor')} <b>${fmt(c.n)}</b></span>`).join('')}</div>`:''}
+ ${chart?'<div class="grid"><div><h3>Günlük kurulum</h3><div id="spl1"></div></div><div><h3>Günlük oynayan</h3><div id="spl2"></div></div></div>':''}`;
+ if(chart){const [d,a]=line('','fresh'),[,b]=line('','act');lineChart($('#spl1'),d,a);lineChart($('#spl2'),d,b)}
+ box.hidden=false;
+}
+function splitOld(same){
+ if(MODE!=='detail')return;
+ const box=$('#splitReport');if(!box)return;
+ if(same){splitDraw(splitData,true);accTiles()}
+ else{box.hidden=false;box.innerHTML='<h2>iPhone ve Android</h2><p role="status">Veri alınamadı. Birazdan yeniden denenecek.</p>'}
+}
+async function splitLoad(){
+ if(!KEY||covered()||document.hidden||MODE==='globe'||Date.now()<splitOff)return;
+ const id=++splitSerial,key=KEY,detail=MODE==='detail',{f,t}=detail?rgDates():{f:todayIso(),t:todayIso()};
+ splitLast=Date.now();
+ const ask=f+'/'+t,same=splitData&&splitData.ask===ask;
+ // a server that just failed is not asked the same again before its turn
+ if(splitBad&&splitBad.ask===ask&&Date.now()-splitBad.at<DETAIL_MS-15000){splitOld(same);return}
+ if(detail&&same){splitDraw(splitData);accTiles()}
+ try{
+  const j=await rpc('analytics_split_v1',{p_key:key,p_from:f,p_to:t});
+  if(id!==splitSerial||KEY!==key)return;
+  if(!j||!j.pf||!Array.isArray(j.daily)||!Array.isArray(j.versions)||!Array.isArray(j.countries))throw Error('invalid split');
+  splitNow=j;splitBad=null;
+  if(detail&&MODE==='detail'){splitData={...j,ask};splitDraw(splitData)}
+  if(detail)accTiles();else if(MODE==='tv')paintLive();
+ }catch(e){
+  if(id!==splitSerial||KEY!==key)return;
+  if(missing(e)&&!badKey(e)){splitOff=Date.now()+300000;return}
+  splitBad={ask,at:Date.now()};if(detail)splitOld(same);
+ }
+}
 function reportHeader(j,PL,RF,RT,TD,partial){return `<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL} (${fmt(j.days)} gün) · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla · ${partial?'Canlı veriler 30 sn’de bir':'3 dk’da bir yenilenir'}</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Hazır dönem">${[1,3,7,14,30,60,90].map(d=>`<button data-d="${d}" aria-pressed="${RG.d===d}">${d} gün</button>`).join('')}</div>
       <form class="rng" id="rng" aria-label="Tarih aralığı"><label class="dbox"><span>Başlangıç</span><input type="date" id="rf" value="${RF}" max="${TD}"></label><label class="dbox"><span>Bitiş</span><input type="date" id="rt" value="${RT}" max="${TD}"></label><button class="btn pri" type="submit">Uygula</button></form><button class="btn" id="ref">Yenile</button><button class="btn" id="out" title="Şifreyi bu cihazdan sil">Çıkış</button></div></header>`}
@@ -501,14 +615,14 @@ function beginReport(f,t,seq){
           ${tile('Kurulum','liteNew','Seçili dönem')}${tile('Aktif oyuncu','liteActive','Seçili dönem · tekil')}
           ${tile('Toplam kurulum','liteTotal','Tüm zamanlar')}${tile('Satın alma','liteBuys','Seçili dönem')}
         </section>
-        <section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
+        <section id="splitReport" class="card" aria-label="iPhone ve Android" hidden></section><section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
     <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
         <section id="liteDaily" class="card" hidden></section>
         <section class="tvrec" id="tvrecw"><h2>Şu an oyunda ve son 2 saatte girenler <small id="tvrecn"></small></h2><p class="sub">Şu an oyunda olanlar en üstte, sonra en son görülen. Bir oyuncunun üstüne gelince (telefonda dokununca) arabası ve kaynakları açılır.</p><div class="rl" id="tvrec"><p class="rempty">Yükleniyor…</p></div></section>
       </main>`;
     bindReport(todayIso());
   }
-  retLoad();
+  retLoad();splitLoad();
   let notice=$('#detailNotice');
   if(!notice){
     notice=document.createElement('div');notice.id='detailNotice';notice.className='card';
@@ -599,7 +713,7 @@ function lineChart(el,days,series){const W=640,H=220,L=36,R=10,T=10,B=26,n=days.
   hit.onmouseleave=()=>{xh.setAttribute('opacity',0);hideTip()}}
 /* yatay çubuklar (HTML) */
 function hbars(el,rows,opt={}){const max=Math.max(1,...rows.map(r=>r.v));
-  el.innerHTML=rows.length?`<div class="bars">${rows.map(r=>`<div class="row" title="${r.t||''}"><span>${r.k}</span><div class="track"><div class="fill" style="width:${(100*r.v/(opt.max||max)).toFixed(1)}%;${opt.color?`background:var(${opt.color})`:''}"></div></div><b>${r.lbl!=null?r.lbl:fmt(r.v)}${r.sm?` <small>${r.sm}</small>`:''}</b></div>`).join('')}</div>`:'<p class="muted">Henüz veri yok.</p>'}
+  el.innerHTML=rows.length?`<div class="bars">${rows.map(r=>`<div class="row" title="${ESCP(r.t||'')}"><span>${r.f||''}${ESCP(r.k)}</span><div class="track"><div class="fill" style="width:${(100*r.v/(opt.max||max)).toFixed(1)}%;${opt.color?`background:var(${opt.color})`:''}"></div></div><b>${r.lbl!=null?r.lbl:fmt(r.v)}${r.sm?` <small>${r.sm}</small>`:''}</b></div>`).join('')}</div>`:'<p class="muted">Henüz veri yok.</p>'}
 
 /* Ulaşılan bölüm: özet kutuları + her aralıkta kalanlar ve oraya ulaşanların payı */
 function stageDraw(el,lv){if(!el)return;const tot=lv.reduce((s,x)=>s+x.n,0);if(!tot){el.innerHTML='<p class="muted">Henüz veri yok.</p>';return}
@@ -635,11 +749,11 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
       <div class="tile"><button class="hq" data-h="dmat" title="Nasıl hesaplanıyor?">?</button><span>Geçilen bölüm</span><b>${fmt(K.mat)}</b><em>${K.ply?'oyuncu başı: '+(K.mat/K.ply).toFixed(1):'günlük ort.: '+fmt(Math.round(K.mat/ND))}</em></div>
       <div class="tile"><button class="hq" data-h="ses" title="Nasıl hesaplanıyor?">?</button><span>Oturum</span><b>${fmt(K.ses)}</b><em>günlük ort.: ${fmt(Math.round(K.ses/ND))}</em></div>
       <div class="tile" id="retTile"><button class="hq" data-h="d1" title="Nasıl hesaplanıyor?">?</button><span>D1 geri dönüş</span><b>…</b><em>Hesaplanıyor</em></div>
-      <div class="tile"><button class="hq" data-h="dgla" title="Nasıl hesaplanıyor?">?</button><span>Apple hesabı</span><b>${t.apple_users!=null?fmt(t.apple_users):'–'}</b><em>${t.apple_users!=null?'Apple ile giriş yapan':'henüz veri yok'}</em></div>
-      <div class="tile"><button class="hq" data-h="sig" title="Nasıl hesaplanıyor?">?</button><span>Giriş yapan</span><b>${K.sig!=null?fmt(K.sig):'–'}</b><em>${K.sig!=null&&K.act?pct(K.sig,K.act)+'% aktiflerin':'dönemde oynayan'}</em></div>
-      <div class="tile"><button class="hq" data-h="dgst" title="Nasıl hesaplanıyor?">?</button><span>Misafir oyuncu</span><b>${t.installs!=null&&t.signed!=null?fmt(Math.max(0,t.installs-t.signed)):'–'}</b><em>${K.sig!=null&&K.act!=null?'dönemde oynayan: '+fmt(Math.max(0,K.act-K.sig)):'giriş yapmamış cihaz'}</em></div>
+      <div class="tile"><button class="hq" data-h="dgla" title="Nasıl hesaplanıyor?">?</button><span>Hesap açan</span><b id="d_gla">${t.apple_users!=null?fmt(t.apple_users):'–'}</b><em>${t.apple_users!=null?'Apple ile giriş yapan':'henüz veri yok'}</em></div>
+      <div class="tile"><button class="hq" data-h="sig" title="Nasıl hesaplanıyor?">?</button><span>Giriş yapan</span><b id="d_sig">${K.sig!=null?fmt(K.sig):'–'}</b><em>${K.sig!=null&&K.act?pct(K.sig,K.act)+'% aktiflerin':'dönemde oynayan'}</em></div>
+      <div class="tile"><button class="hq" data-h="dgst" title="Nasıl hesaplanıyor?">?</button><span>Misafir oyuncu</span><b id="d_gst">${t.installs!=null&&t.signed!=null?fmt(Math.max(0,t.installs-t.signed)):'–'}</b><em>${K.sig!=null&&K.act!=null?'dönemde oynayan: '+fmt(Math.max(0,K.act-K.sig)):'giriş yapmamış cihaz'}</em></div>
     </section>
-    <section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
+    <section id="splitReport" class="card" aria-label="iPhone ve Android" hidden></section><section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
     <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
     <section class="grid">
       <div class="card"><h2>Günlük oyuncu ve kurulum</h2><p class="sub">${PL} · aktif cihaz (DAU) ve yeni kurulum</p><div id="c1"></div></div>
@@ -648,7 +762,7 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
     <section class="grid">
       <div class="card"><h2>Oyuncu hunisi</h2><p class="sub">Seçili dönemde kuranlardan kaçı bu adıma ulaştı</p><div id="c3"></div></div>
       <div class="card"><h2>Baskın ve arena</h2><p class="sub">${PL}</p><div class="scroll"><table class="tbl"><thead><tr><th>Tür</th><th>Sayı</th><th>Kazanma</th></tr></thead><tbody>
-        ${(j.modes||[]).map(m=>`<tr><td>${MODEN(m.m)}</td><td>${fmt(m.n)}</td><td>${m.win}%</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Henüz veri yok.</td></tr>'}</tbody></table></div></div>
+        ${(j.modes||[]).map(m=>`<tr><td>${ESCP(MODEN(m.m))}</td><td>${fmt(m.n)}</td><td>${m.win}%</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Henüz veri yok.</td></tr>'}</tbody></table></div></div>
     </section>
     <section class="grid">
       <div class="card"><h2>Arena kazanma oranı · bölüme göre</h2><p class="sub">${PL} · oyuncunun ulaştığı bölüm aralığı</p><div id="c4"></div></div>
@@ -657,11 +771,11 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
     <section class="grid">
       <div class="card"><h2>Elmas yetmedi</h2><p class="sub">${PL} · oyuncu almak istedi ama elması yetmedi · kaç kez</p><div id="c6"></div></div>
       <div class="card"><h2>Mağaza teklifleri</h2><p class="sub">${PL} · teklifi kaç ayrı oyuncu gördü, kaç kez görüldü, kaçında satın almaya basıldı, kaçı tamamlandı</p><div class="scroll"><table class="tbl"><thead><tr><th>Teklif</th><th>Gören oyuncu</th><th>Görüldü</th><th>Bastı</th><th>Aldı</th><th>Alan oyuncu</th><th>Vazgeçti</th></tr></thead><tbody>
-        ${(j.offers||[]).map(o=>`<tr><td>${o.id}</td><td>${o.u==null?'–':fmt(o.u)}</td><td>${fmt(o.offer_view)}</td><td>${fmt(o.buy_tap)}</td><td><b>${fmt(o.buy_done)}</b></td><td>${o.ub==null?'–':fmt(o.ub)}</td><td>${fmt(o.buy_cancel)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Henüz veri yok.</td></tr>'}</tbody></table></div></div>
+        ${(j.offers||[]).map(o=>`<tr><td>${ESCP(o.id)}</td><td>${o.u==null?'–':fmt(o.u)}</td><td>${fmt(o.offer_view)}</td><td>${fmt(o.buy_tap)}</td><td><b>${fmt(o.buy_done)}</b></td><td>${o.ub==null?'–':fmt(o.ub)}</td><td>${fmt(o.buy_cancel)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Henüz veri yok.</td></tr>'}</tbody></table></div></div>
     </section>
     ${j.firstv?`<section class="grid">
       <div class="card" style="grid-column:1/-1"><h2>İlk açtığı sürüme göre yeni oyuncular</h2><p class="sub">${PL} içinde başlayanlar · oyuncu sonradan güncellese de ilk açtığı sürümde sayılır · küçük gruplarda yüzde yanıltır, yanındaki sayıya bakın</p><div class="scroll"><table class="tbl"><thead><tr><th>İlk sürüm</th><th>Kurulum</th><th>Bölüm 1-3</th><th>Bölüm 1-5</th><th>Bölüm 1-10</th><th>Bölüm 2-1</th><th>Ertesi gün döndü</th></tr></thead><tbody>
-        ${(()=>{const vk=x=>String(x).split('.').map(n=>('000'+(parseInt(n)||0)).slice(-4)).join('.'),c=(a,b)=>b?`<b>${Math.round(a*100/b)}%</b> <span class="muted">${fmt(a)}/${fmt(b)}</span>`:'<span class="muted">–</span>';return j.firstv.slice().sort((a,b)=>vk(b.v)>vk(a.v)?1:-1).map(g=>`<tr><td>${g.v}</td><td>${fmt(g.n)}</td><td>${c(g.st3,g.n)}</td><td>${c(g.st5,g.n)}</td><td>${c(g.st10,g.n)}</td><td>${c(g.st11,g.n)}</td><td>${c(g.d1,g.d1n)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Henüz veri yok.</td></tr>'})()}</tbody></table></div></div>
+        ${(()=>{const vk=x=>String(x).split('.').map(n=>('000'+(parseInt(n)||0)).slice(-4)).join('.'),c=(a,b)=>b?`<b>${Math.round(a*100/b)}%</b> <span class="muted">${fmt(a)}/${fmt(b)}</span>`:'<span class="muted">–</span>';return j.firstv.slice().sort((a,b)=>vk(b.v)>vk(a.v)?1:-1).map(g=>`<tr><td>${ESCP(g.v)}</td><td>${fmt(g.n)}</td><td>${c(g.st3,g.n)}</td><td>${c(g.st5,g.n)}</td><td>${c(g.st10,g.n)}</td><td>${c(g.st11,g.n)}</td><td>${c(g.d1,g.d1n)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Henüz veri yok.</td></tr>'})()}</tbody></table></div></div>
     </section>`:''}
     ${j.first?`<section class="grid">
       <div class="card" style="grid-column:1/-1"><h2>İlk dakika, bildirim izni ve puanlama (1.0.5+)</h2><p class="sub">${PL} · süreler: dönemde başlayan oyuncuların her biri bir kez, oturum açıldıktan kaç saniye sonra · "%75'i": oyuncuların dörtte üçü bu süre içinde yaptı · izin ve puanlama: dönemde sorulan oyuncular · eski sürümler bu olayları göndermez</p><div class="scroll"><table class="tbl"><thead><tr><th>Adım</th><th>Oyuncu</th><th>Ortanca</th><th>%75'i</th></tr></thead><tbody>
@@ -686,7 +800,7 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
   hbars($('#c6'),(j.spend||[]).map(r=>({k:REASONS[r.w]||r.w,v:r.n})),{color:'--s4'});
   stageDraw($('#c7'),j.levels||[]);
   {const VS=(j.versions||[]).slice(),vk=x=>String(x).split('.').map(n=>('000'+(parseInt(n)||0)).slice(-4)).join('.');const pl=v=>String(v.v).split(' · ')[0],vv=v=>String(v.v).split(' · ').slice(1).join(' · ');const hn=x=>(/[0-9]/.test(x)?1:0);const PR={iOS:0,Android:1,Web:2},pr=v=>PR[pl(v)]??3;VS.sort((a,b)=>pr(a)!==pr(b)?pr(a)-pr(b):((hn(vv(b))-hn(vv(a)))||(vk(vv(b))>vk(vv(a))?1:vk(vv(b))<vk(vv(a))?-1:0)));const drawV=()=>{let f='all';try{f=localStorage.getItem('degpanel.vpf')||'all'}catch(e){}document.querySelectorAll('[data-vpf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vpf===f)));const L0=VS.filter(v=>f==='all'||pl(v)===f),tot=L0.reduce((a,v)=>a+v.n,0);const top={};VS.forEach(v=>{const x=vv(v);if(hn(x)&&(pl(v)==='iOS'||pl(v)==='Android')&&(!top[pl(v)]||vk(x)>vk(top[pl(v)])))top[pl(v)]=x});const isTop=v=>top[pl(v)]===vv(v),L=L0.filter(isTop).concat(L0.filter(v=>!isTop(v)));$('#c8').innerHTML='';hbars($('#c8'),L.map(v=>{const nw=top[pl(v)]===vv(v);return {k:(nw?'🟢 ':'')+(f==='all'?v.v:vv(v)),v:v.n,sm:tot?Math.round(v.n*100/tot)+'%':''}}));const t=document.createElement('p');t.className='sub';t.style.marginTop='8px';t.textContent='Toplam '+tot.toLocaleString('tr-TR')+' cihaz · 🟢 en yeni sürüm';$('#c8').appendChild(t)};document.querySelectorAll('[data-vpf]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('degpanel.vpf',b.dataset.vpf)}catch(e){}drawV()});drawV()}
-  try{extraDraw(j)}catch(e){console.error(e)}bindReport(TD);retLoad();
+  try{extraDraw(j)}catch(e){console.error(e)}bindReport(TD);retLoad();splitLoad();
 }
 
 /* ================= 1.0.9: BASİT (TV) MOD + CANLI VERİ =================
@@ -926,9 +1040,9 @@ const DegSales=(()=>{
 const rpcH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
 // No report data or credentials are written to disk here. Coalesce requests in this page only.
 const pending=new Map(),hot=new Map();
-const maxAge={analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:12000,analytics_live:10000,analytics_opens:10000,analytics_pulse:10000};
+const maxAge={analytics_retention_pf_v1:165000,analytics_split_v1:165000,analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:12000,analytics_live:10000,analytics_opens:10000,analytics_pulse:10000};
 let owner=null;
-function forgetRequests(){resetRet();TVB=false;LAST_OK=0;detailPaused=false;clearSummary();BUY_FEED=[];BUYF_T=0;window.LAST_LIVE=null;owner=null;pending.clear();hot.clear();reportSeq++;lastReport=0;panelOk()}
+function forgetRequests(){resetRet();resetSplit();TVB=false;LAST_OK=0;detailPaused=false;clearSummary();BUY_FEED=[];BUYF_T=0;window.LAST_LIVE=null;owner=null;pending.clear();hot.clear();reportSeq++;lastReport=0;panelOk()}
 async function rpc(fn,b){
   if(owner!==b.p_key){pending.clear();hot.clear();owner=b.p_key}
   const {p_key,...args}=b,id=fn+JSON.stringify(args),hit=hot.get(id);
@@ -1136,7 +1250,7 @@ async function loadSummary(){
     const hint=$('#summaryTime');
     if(hint)hint.textContent=summaryAt?'Son ek veriler · '+new Date(summaryAt).toLocaleTimeString('tr-TR'):'Ek veriler gecikti';
     if(!summary&&$('#tvh'))$('#tvh').innerHTML='<p class="muted">Grafik gecikti. Canlı sayaçlar çalışmaya devam ediyor.</p>'
-  }finally{if(summaryJob===job)summaryJob=null}
+  }finally{if(summaryJob===job)summaryJob=null;if(session===KEY&&MODE==='tv'&&visiblePanel())splitLoad()}
 }
 async function loadLive(){
   if(!KEY)return gate();
@@ -1234,7 +1348,7 @@ function buildTV(){document.body.classList.add('tvm');
       <div class="bt"><button class="hq" data-h="new" title="Nasıl hesaplanıyor?">?</button><span>Bugün yeni oyuncu</span><b id="v_new">–</b><em id="e_new">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="mat" title="Nasıl hesaplanıyor?">?</button><span>Bugün bölüm</span><b id="v_mat">–</b><em id="e_mat">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="rev" title="Nasıl hesaplanıyor?">?</button><span>Bugün brüt satış</span><b id="v_rev">–</b><em id="e_rev">&nbsp;</em></div>
-      <div class="bt"><button class="hq" data-h="gla" title="Nasıl hesaplanıyor?">?</button><span>Apple hesabı</span><b id="v_gla">–</b><em id="e_gla">&nbsp;</em></div>
+      <div class="bt"><button class="hq" data-h="gla" title="Nasıl hesaplanıyor?">?</button><span>Hesap açan</span><b id="v_gla">–</b><em id="e_gla">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="gst" title="Nasıl hesaplanıyor?">?</button><span>Misafir oyuncu</span><b id="v_gst">–</b><em id="e_gst">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="ply" title="Nasıl hesaplanıyor?">?</button><span>Oyun süresi / kişi</span><b id="v_ply">–</b><em id="e_ply">&nbsp;</em></div>
     </section>
@@ -1256,7 +1370,7 @@ function hourChart(el,h,opt){opt=opt||{};el._hc=[h,opt];const W=Math.max(300,Mat
   const lg=el.parentNode.querySelector('.legend');if(!lg&&!opt.all)el.insertAdjacentHTML('beforebegin',`<div class="legend"><span><i style="background:${css('--s4')}"></i>Bugün</span><span><i style="background:${css('--s3')}"></i>Şu anki saat</span><span><i style="background:${css('--s1')}"></i>Dün (kesik çizgi)</span></div>`)}
 const FTX=f=>{switch(f.k){
   case 'new':return 'Yeni oyuncu katıldı';
-  case 'open':return 'Oyuna girdi 🎮'+(f.pf==='web'?' · Web':' · iPhone');
+  case 'open':return 'Oyuna girdi 🎮'+(f.pf==='web'?' · Web':f.pf==='android'?' · Android':' · iPhone');
   case 'guide_done':return GPN[f.id]?'Rehberin '+GPN[f.id]+' bitirdi ✅':'Rehberi bitirdi';
   case 'lvl':return `Bölüm ${STG(f.s||f.l)} geçildi ⬆️`;
   case 'raid':return 'Baskın '+(f.w?'kazandı 🏆':'kaybetti ⚔️');
@@ -1271,8 +1385,8 @@ function renderLive(j){if(!TVB||!$('#v_on'))buildTV();
   setNum($('#v_dau'),j.dau);$('#e_dau').innerHTML=j.dau_y_now!=null?`dün bu saatte ${fmt(j.dau_y_now)} ${cmp(j.dau,j.dau_y_now)}`:'&nbsp;';
   setNum($('#v_new'),j.new);$('#e_new').innerHTML=j.new_y_now!=null?`dün bu saatte ${fmt(j.new_y_now)} ${cmp(j.new,j.new_y_now)}`:'&nbsp;';
   setNum($('#v_mat'),j.matches);$('#e_mat').innerHTML=j.matches_y_now!=null?`dün bu saatte ${fmt(j.matches_y_now)} ${cmp(j.matches,j.matches_y_now)}`:'&nbsp;';
-  if(j.apple_users!=null){setNum($('#v_gla'),j.apple_users);$('#e_gla').textContent='Apple ile giriş yapan'}else{$('#v_gla').textContent='–';$('#e_gla').textContent='henüz veri yok'}if(!$('#v_opn')){}else if(j.opens!=null){setNum($('#v_opn'),j.opens);const pp=j.openers?Math.round(10*j.opens/j.openers)/10:null;const kb=pp!=null?`kişi başı ${String(pp).replace('.',',')}`:'';$('#e_opn').innerHTML=j.opens_y_now!=null?`dün bu saatte ${fmt(j.opens_y_now)} ${cmp(j.opens,j.opens_y_now).replace(/<\/span>$/,kb?` <i style="font-style:normal;opacity:.75">· ${kb}</i></span>`:'</span>')}`:(kb||'&nbsp;')}else{$('#v_opn').textContent='–';$('#e_opn').textContent='henüz veri yok'}
-  if(j.total!=null&&j.signed!=null){const g=Math.max(0,j.total-j.signed);setNum($('#v_gst'),g);$('#e_gst').textContent=j.total?`tüm cihazlarda %${String(pct(g,j.total)).replace('.',',')}`:'giriş yapmamış cihaz'}else{$('#v_gst').textContent='–';$('#e_gst').innerHTML='&nbsp;'}
+  if(j.apple_users!=null){const A=splitAcc();setNum($('#v_gla'),j.apple_users+(A?A.android:0));$('#e_gla').textContent=A?'Apple '+fmt(j.apple_users)+' · Google '+fmt(A.android):'Apple ile giriş yapan'}else{$('#v_gla').textContent='–';$('#e_gla').textContent='henüz veri yok'}if(!$('#v_opn')){}else if(j.opens!=null){setNum($('#v_opn'),j.opens);const pp=j.openers?Math.round(10*j.opens/j.openers)/10:null;const kb=pp!=null?`kişi başı ${String(pp).replace('.',',')}`:'';$('#e_opn').innerHTML=j.opens_y_now!=null?`dün bu saatte ${fmt(j.opens_y_now)} ${cmp(j.opens,j.opens_y_now).replace(/<\/span>$/,kb?` <i style="font-style:normal;opacity:.75">· ${kb}</i></span>`:'</span>')}`:(kb||'&nbsp;')}else{$('#v_opn').textContent='–';$('#e_opn').textContent='henüz veri yok'}
+  if(j.total!=null&&j.signed!=null){const g=Math.max(0,j.total-j.signed-(splitAcc()?.android||0));setNum($('#v_gst'),g);$('#e_gst').textContent=j.total?`tüm cihazlarda %${String(pct(g,j.total)).replace('.',',')}`:'giriş yapmamış cihaz'}else{$('#v_gst').textContent='–';$('#e_gst').innerHTML='&nbsp;'}
   const pm=j.play_n?Math.round(j.play_sec/j.play_n/60):null;setNum($('#v_ply'),pm,v=>v+' dk');$('#e_ply').innerHTML=pm!=null?`oynayan başına · bugün`:'henüz veri yok';
   {const P=j.platforms,pt=$('#tvpt');if(pt){if(P&&P.total){const T=P.total;pt.innerHTML=`<span style="opacity:.7">Toplam cihaz</span><span class="pfi ios" title="Toplam iOS cihaz">${PF_SVG.ios}<b>${fmt(PFV(T,'ios'))}</b></span><span class="pfi and" title="Toplam Android cihaz">${PF_SVG.android}<b>${fmt(PFV(T,'android'))}</b></span>`;pt.hidden=false}else pt.hidden=true}}
   {const P=j.platforms,el=$('#tvplat');if(el){if(P){el.innerHTML=`<span class="rh">📱 Cihazlar</span>${PFLINE(P.total,'Toplam',1)}${PFLINE(P.today,'Bugün oynayan')}${PFLINE(P.new,'Bugün yeni')}${PFLINE(P.online,'Şu an')}`;el.hidden=false}else el.hidden=true}}
@@ -1472,7 +1586,7 @@ async function scoreRev(j){const el=$('#screv');if(!el)return;try{const r=await 
   c[1].outerHTML=scCard('arp','Oyuncu başı günlük gelir (ARPDAU)',arp,'',sales.g<sales.n?'Eksik satış tutarı · '+DegSales.status(sales):`son ${lastDays.length} gün · brüt · hedef $${TRN(BENCH.arp[0])}+ · orta $${TRN(BENCH.arp[1])}`,'$')}
   catch(e){[0,1].forEach(i=>{const m=el.children[i].querySelector('em');if(m)m.textContent='gelir verisi okunamadı'})}}
 function extraDraw(j){playersDraw();scoreRev(j);const t=j.totals||{},act=t.active_period||t.mau||1;
-  hbars($('#x1'),(j.countries||[]).map(c=>({k:FLAG(c.cc)+' '+ccShort(c.cc),t:ccName(c.cc),v:c.n,sm:pct(c.n,act)+'%'})));
+  hbars($('#x1'),(j.countries||[]).map(c=>({f:FLAG(c.cc)+' ',k:ccShort(c.cc),t:ccName(c.cc),v:c.n,sm:pct(c.n,act)+'%'})));
   const ch=j.chars||[],cs=ch.reduce((a,c)=>a+c.n,0);hbars($('#x2'),ch.map(c=>({k:CHN[c.c]||c.c,v:c.n,sm:cs?pct(c.n,cs)+'%':''})),{color:'--s2'});
   const hs=j.hours||[];const H24=[...Array(24)].map((_,h)=>(hs.find(x=>x.h===h)||{m:0}).m);
   $('#x3').innerHTML='<div class="hchart" id="x3c" style="min-height:0"></div>';hourChart($('#x3c'),H24.map(m=>({m,my:0})),{all:1});
@@ -1492,7 +1606,7 @@ document.body.classList.toggle('tvm',MODE==='tv');if(MODE==='tv')wake(true);
 // Startup follows the optional direct revenue view.
 
 /* kartlardaki ? simgesi: hesaplama açıklaması */
-const HELP={"on": ["Şu an oyunda", "Son 2,5 dakika içinde oyundan sinyal gelen cihaz sayısı. Oyun açıkken dakikada bir sinyal gönderir."], "dau": ["Bugün oynayan", "Bugün (Türkiye saatiyle) oyundan en az bir olay gelen farklı cihaz sayısı."], "new": ["Bugün yeni oyuncu", "Bugün ilk kez görülen cihaz sayısı."], "mat": ["Bugün bölüm", "Bugün oyuncuların ilk kez geçtiği bölüm sayısı (her oyuncunun kendi en iyi bölümünü geçmesi sayılır)."], "rev": ["Bugün satış", "Bildirilen yerel tutarların satış günü kuruyla brüt USD karşılığı. Net değer Apple kesintileri sonrası tahmindir. Eksik tutarlar toplama girmez."], "gla": ["Apple hesabı", "Apple ile giriş yapmış cihaz sayısı."], "gst": ["Misafir oyuncu", "Apple ile giriş yapmamış cihaz sayısı."], "ply": ["Oyun süresi / kişi", "Bugün kapanan oturumların toplam süresi, o oturumları yapan cihaz sayısına bölünür."], "inst": ["Kurulum", "Seçili dönemde ilk kez görülen cihaz sayısı. Alttaki toplam: bugüne kadar görülen tüm cihazlar."], "act": ["Aktif oyuncu", "Seçili dönemde en az bir olay gönderen farklı cihaz sayısı."], "dmat": ["Geçilen bölüm", "Seçili dönemde oyuncuların ilk kez geçtiği bölüm sayısı."], "ses": ["Oturum", "Seçili dönemde oyunun açılma sayısı."], "d1": ["Retention", "Geri dönüş tablosunda seçilen kurulumların ertesi gün tekrar oynayan yüzdesi. Bugün henüz tamamlanmadığı için ortalamaya katılmaz."], "dgla": ["Apple hesabı", "Apple ile giriş yapmış cihaz sayısı (tüm zamanlar)."], "sig": ["Giriş yapan", "Seçili dönemde oynayan ve Apple ile giriş yapmış cihaz sayısı."], "dgst": ["Misafir oyuncu", "Tüm zamanlarda Apple ile giriş yapmamış cihaz sayısı."]};
+const HELP={"on": ["Şu an oyunda", "Son 2,5 dakika içinde oyundan sinyal gelen cihaz sayısı. Oyun açıkken dakikada bir sinyal gönderir."], "dau": ["Bugün oynayan", "Bugün (Türkiye saatiyle) oyundan en az bir olay gelen farklı cihaz sayısı."], "new": ["Bugün yeni oyuncu", "Bugün ilk kez görülen cihaz sayısı."], "mat": ["Bugün bölüm", "Bugün oyuncuların ilk kez geçtiği bölüm sayısı (her oyuncunun kendi en iyi bölümünü geçmesi sayılır)."], "rev": ["Bugün satış", "Bildirilen yerel tutarların satış günü kuruyla brüt USD karşılığı. Net değer Apple kesintileri sonrası tahmindir. Eksik tutarlar toplama girmez."], "gla": ["Hesap açan", "iPhone'da Apple, Android'de Google Play Games ile giriş yapmış cihaz sayısı. Google sayısı 3 dakikada bir yenilenir."], "gst": ["Misafir oyuncu", "Apple ya da Google ile giriş yapmamış cihaz sayısı."], "ply": ["Oyun süresi / kişi", "Bugün kapanan oturumların toplam süresi, o oturumları yapan cihaz sayısına bölünür."], "inst": ["Kurulum", "Seçili dönemde ilk kez görülen cihaz sayısı. Alttaki toplam: bugüne kadar görülen tüm cihazlar."], "act": ["Aktif oyuncu", "Seçili dönemde en az bir olay gönderen farklı cihaz sayısı."], "dmat": ["Geçilen bölüm", "Seçili dönemde oyuncuların ilk kez geçtiği bölüm sayısı."], "ses": ["Oturum", "Seçili dönemde oyunun açılma sayısı."], "d1": ["Retention", "Geri dönüş tablosunda seçilen kurulumların ertesi gün tekrar oynayan yüzdesi. Bugün henüz tamamlanmadığı için ortalamaya katılmaz."], "dgla": ["Hesap açan", "iPhone'da Apple, Android'de Google Play Games ile giriş yapmış cihaz sayısı (tüm zamanlar)."], "sig": ["Giriş yapan", "Seçili dönemde oynayan ve Apple ya da Google ile giriş yapmış cihaz sayısı."], "dgst": ["Misafir oyuncu", "Tüm zamanlarda Apple ya da Google ile giriş yapmamış cihaz sayısı."]};
 document.addEventListener('click',e=>{const q=e.target.closest('.hq');if(q){e.preventDefault();e.stopPropagation();const h=HELP[q.dataset.h];if(!h)return;let m=document.getElementById('hqm');if(!m){m=document.createElement('div');m.id='hqm';m.innerHTML='<div class="hqbox" role="dialog"><button class="hqx" aria-label="Kapat">×</button><h3></h3><div class="hqtx"></div></div>';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('.hqx'))m.classList.remove('on')})}m.querySelector('h3').textContent=h[0];m.querySelector('.hqtx').innerHTML=h.slice(1).map(p=>'<p>'+p+'</p>').join('');m.classList.add('on');return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('hqm');if(m)m.classList.remove('on')}});
 </script>
@@ -1550,6 +1664,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.ge
       pulse().catch(()=>{});loadBuyFeed();return
     }
     if($('#retReport')&&(Date.now()-retLast>=DETAIL_MS||retDay!==retClock()))retLoad();
+    if($('#splitReport')&&Date.now()-splitLast>=DETAIL_MS)splitLoad();
     if(PERR_T)return;
     if(MODE==='tv'){loadLive();return}
     else if(MODE==='globe')loadGlobe();
