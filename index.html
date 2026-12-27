@@ -313,7 +313,7 @@ header.dhdr .dst{font-size:clamp(12px,.9vw,15px)}
 .buys .fx-ledger .fx-gross b{color:#fff}
 .buys .fx-ledger td small:empty{display:none}
 .buys .bscr{max-height:340px;overflow:auto}
-.buys .fx-ledger td{height:58px}
+.buys .fx-ledger td{height:58px}.buys .fx-ledger .pfb{vertical-align:middle;margin-right:8px}
 .fx-help{font-size:clamp(14px,.95vw,18px);line-height:1.4;color:#c2bad8;margin-top:10px}
 .fx-help summary{cursor:pointer;color:#b9cffa;font-weight:600}
 .fx-help p{margin:.55em 0}
@@ -1010,9 +1010,9 @@ const DegSales=(()=>{
    const place=/^[A-Z]{2}$/.test(x.market)?x.market:'';
    const ref=x.unit===null?(x.loc===null?'':x.pf==='ios'?'Fiyat eşleşmedi':'Mağaza verisi yok'):
     x.basis==='report'?'Apple raporu':(place?place+' · ':'')+'Apple fiyatı';
-   const n=x.nm?NKE(x.nm)+(x.lv&&Number.isFinite(x.lv)?'<i>Bölüm '+STG(x.lv)+'</i>':'')+(x.gst?'<span class="gtag">misafir</span>':''):'Misafir';
+   const n=x.nm?NKE(x.nm)+(x.lv&&Number.isFinite(x.lv)?'<i>Bölüm '+STG(x.lv)+'</i>':'')+(x.gst&&x.pf!=='android'?'<span class="gtag">misafir</span>':''):'Misafir';
    const name=Object.hasOwn(PKN,PKID(x.p))?PKN[PKID(x.p)]:x.p;
-   return '<tr><td>'+when+'</td><td class="nm">'+n+'</td><td class="cc">'+(x.cc?FLAG(x.cc)+' '+ccName(x.cc):'Bilinmiyor')+'</td>'+
+   return '<tr><td>'+when+'</td><td class="nm">'+PFB(x.pf)+n+'</td><td class="cc">'+(x.cc?FLAG(x.cc)+' '+ccName(x.cc):'Bilinmiyor')+'</td>'+
     '<td class="pk"><span class="bpk">'+name+'</span></td><td class="am"><b>'+local(x.loc,x.cur)+'</b><small>'+origin+'</small></td>'+
     '<td class="fx-gross"><b>'+dollars(x.gross)+'</b><small>'+label+'</small></td><td class="fx-net" title="'+source+'"><b>'+dollars(x.net)+'</b><small>'+ref+'</small></td></tr>';
  }
