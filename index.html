@@ -488,7 +488,7 @@ async function retLoad(force=false){
 // iPhone and Android side by side. A server without the new functions leaves the page as it was.
 const PF3=[['all','Birleşik'],['ios','iPhone'],['android','Android']];
 let retPf='all',splitSerial=0,splitLast=0,splitData=null,splitNow=null,splitOff=0,splitBad=null;
-function resetSplit(){splitSerial++;splitLast=0;splitData=null;splitNow=null;splitOff=0;splitBad=null;retPf='all'}
+function resetSplit(){adsNow=null;adsOff=0;splitSerial++;splitLast=0;splitData=null;splitNow=null;splitOff=0;splitBad=null;retPf='all'}
 const pfName=k=>(k==='all'?'':PF_SVG[k])+PF3.find(x=>x[0]===k)[1];
 // The retention rows of one platform; "all" adds the platforms of a day together.
 function retOnly(j,pf){
@@ -528,6 +528,25 @@ function accTiles(){
  put('d_sig',fmt(sig),act?TRN(pct(sig,act))+'% aktiflerin':'dönemde oynayan');
  put('d_gst',fmt(guest),'dönemde oynayan: '+fmt(Math.max(0,act-sig)));
 }
+// Ad income inside the "iPhone ve Android" card. A server without the function leaves the card as it was.
+let adsNow=null,adsOff=0;
+function adRows(ask){
+ if(!adsNow||adsNow.ask!==ask)return '';
+ const of={ios:adsNow.pf.ios,android:adsNow.pf.android},add=k=>(+of.ios?.[k]||0)+(+of.android?.[k]||0),keys=['shown','paid','micros','shown_today','paid_today','micros_today'];
+ of.all=Object.fromEntries(keys.map(k=>[k,add(k)]));
+ const line=(name,sub,s,p,m)=>`<tr><td>${name} <small>${sub}</small></td>${PF3.map(([k])=>{const x=of[k];
+  return `<td>${!x||!+x[s]?'<small>veri yok</small>':+x[p]?'$'+(x[m]/1e6).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+` <small>${fmt(x[p])}/${fmt(x[s])} reklam</small>`:`<small>0/${fmt(x[s])} reklam</small>`}</td>`}).join('')}</tr>`;
+ return line('Bugünkü reklam geliri','tahmini','shown_today','paid_today','micros_today')+line('<b>Reklam geliri</b>','dönem, tahmini; kesin sayı AdMob’da','shown','paid','micros');
+}
+async function adsLoad(key,f,t,ask){
+ if(Date.now()<adsOff)return;
+ try{
+  const j=await rpc('analytics_ads_v1',{p_key:key,p_from:f,p_to:t});
+  if(KEY!==key||!j||!j.pf)return;
+  adsNow={...j,ask};
+  if(MODE==='detail'&&splitData&&splitData.ask===ask)splitDraw(splitData);
+ }catch(e){if(missing(e)&&!badKey(e))adsOff=Date.now()+300000}
+}
 function splitDraw(j,old){
  const box=$('#splitReport');if(!box)return;
  const none={total:0,fresh:0,fresh_today:0,act:0,today:0,online:0,acc:0,acc_act:0,acc_fresh:0,acc_new:0,acc_today:0,st3:0,st5:0,st11:0,tap:0,buy_tap:0,buy_fail:0,buy_fail_u:0,ads:0,ads_u:0,ad_fail:0,sales:0,buyers:0};
@@ -557,6 +576,7 @@ function splitDraw(j,old){
  ${row('Ödeme hatası','vazgeçen ve onay bekleyen hariç',x=>n(x.buy_fail)+` <small>${n(x.buy_fail_u)} kişi</small>`)}
  ${row('İzlenen ödüllü reklam','VIP ve kart hariç',x=>n(x.ads)+` <small>${n(x.ads_u)} kişi</small>`)}
  ${row('Tamamlanmayan reklam','',x=>n(x.ad_fail))}
+ ${adRows(j.ask)}
  </tbody></table></div>
  ${j.countries.length?`<div class="splitChips"><span>Android kurulum ülkeleri:</span>${j.countries.map(c=>`<span>${ESCP(c.cc?ccShort(c.cc):'Bölge yok')} <b>${fmt(c.n)}</b></span>`).join('')}</div>`:''}
  ${j.versions.length?`<div class="splitChips"><span>Oynanan Android sürümleri:</span>${j.versions.map(c=>`<span>${ESCP(c.v||'bilinmiyor')} <b>${fmt(c.n)}</b></span>`).join('')}</div>`:''}
@@ -583,7 +603,7 @@ async function splitLoad(){
   if(id!==splitSerial||KEY!==key)return;
   if(!j||!j.pf||!Array.isArray(j.daily)||!Array.isArray(j.versions)||!Array.isArray(j.countries))throw Error('invalid split');
   splitNow=j;splitBad=null;
-  if(detail&&MODE==='detail'){splitData={...j,ask};splitDraw(splitData)}
+  if(detail&&MODE==='detail'){splitData={...j,ask};splitDraw(splitData);adsLoad(key,f,t,ask)}
   if(detail)accTiles();else if(MODE==='tv')paintLive();
  }catch(e){
   if(id!==splitSerial||KEY!==key)return;
@@ -1041,7 +1061,7 @@ const DegSales=(()=>{
 const rpcH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
 // No report data or credentials are written to disk here. Coalesce requests in this page only.
 const pending=new Map(),hot=new Map();
-const maxAge={analytics_retention_pf_v1:165000,analytics_split_v1:165000,analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:5000,analytics_live:10000,analytics_opens:10000,analytics_pulse:5000};
+const maxAge={analytics_retention_pf_v1:165000,analytics_split_v1:165000,analytics_ads_v1:165000,analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:5000,analytics_live:10000,analytics_opens:10000,analytics_pulse:5000};
 let owner=null,restUntil=0;
 function forgetRequests(){resetRet();resetSplit();TVB=false;LAST_OK=0;detailPaused=false;clearSummary();BUY_FEED=[];BUYF_T=0;window.LAST_LIVE=null;owner=null;pending.clear();hot.clear();reportSeq++;lastReport=0;panelOk()}
 async function rpc(fn,b){
