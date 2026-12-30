@@ -810,8 +810,10 @@ function beginReport(f,t,seq){
           ${tile('Kurulum','liteNew','Seçili dönem')}${tile('Aktif oyuncu','liteActive','Seçili dönem · tekil')}
           ${tile('Toplam kurulum','liteTotal','Tüm zamanlar')}${tile('Satın alma','liteBuys','Seçili dönem')}
         </section>
+        <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div>
+        <div class="card buys" id="rgbuy" hidden></div>
         <section id="splitReport" class="card" aria-label="iPhone ve Android" hidden></section><section id="degGoogle" class="card" aria-label="Google Play ve AdMob"></section><section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
-    <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
+        <div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
         <section id="liteDaily" class="card" hidden></section>
         <section class="tvrec" id="tvrecw"><h2>Şu an oyunda ve son 2 saatte girenler <small id="tvrecn"></small></h2><p class="sub">Şu an oyunda olanlar en üstte, sonra en son görülen. Bir oyuncunun üstüne gelince (telefonda dokununca) arabası ve kaynakları açılır.</p><div class="rl" id="tvrec"><p class="rempty">Yükleniyor…</p></div></section>
       </main>`;
@@ -948,8 +950,10 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
       <div class="tile"><button class="hq" data-h="sig" title="Nasıl hesaplanıyor?">?</button><span>Giriş yapan</span><b id="d_sig">${K.sig!=null?fmt(K.sig):'–'}</b><em>${K.sig!=null&&K.act?pct(K.sig,K.act)+'% aktiflerin':'dönemde oynayan'}</em></div>
       <div class="tile"><button class="hq" data-h="dgst" title="Nasıl hesaplanıyor?">?</button><span>Misafir oyuncu</span><b id="d_gst">${t.installs!=null&&t.signed!=null?fmt(Math.max(0,t.installs-t.signed)):'–'}</b><em>${K.sig!=null&&K.act!=null?'dönemde oynayan: '+fmt(Math.max(0,K.act-K.sig)):'giriş yapmamış cihaz'}</em></div>
     </section>
+    <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div>
+    <div class="card buys" id="rgbuy" hidden></div>
     <section id="splitReport" class="card" aria-label="iPhone ve Android" hidden></section><section id="degGoogle" class="card" aria-label="Google Play ve AdMob"></section><section id="retReport" class="card" aria-label="Geri dönüş oranları"></section>
-    <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
+    <div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
     <section class="grid">
       <div class="card"><h2>Günlük oyuncu ve kurulum</h2><p class="sub">${PL} · aktif cihaz (DAU) ve yeni kurulum</p><div id="c1"></div></div>
       <div class="card"><h2>Günlük bölüm ve oturum</h2><p class="sub">${PL} · geçilen bölüm ve oyunu açma</p><div id="c2"></div></div>
@@ -1891,7 +1895,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.ge
  ];
  Object.assign(PKN,{vip:'VIP Garaj',workshop:'Atölye Kartı'});
  render=function(j) {
-  const result=base.apply(this,arguments), el=document.getElementById('rgbuy'), data=j.events107;
+  const result=base.apply(this,arguments), el=document.getElementById('retReport'), data=j.events107;
   if(!el || !data) return result;
   const ui=document.createElement('section');
   ui.id='deg-events107';
