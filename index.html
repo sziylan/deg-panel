@@ -367,6 +367,70 @@ header.dhdr .dst{font-size:clamp(12px,.9vw,15px)}
 @media(max-width:880px){#degGoogle .ggGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){#degGoogle .ggGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#degGoogle .ggGrid>div{padding:7px 8px}#degGoogle .ggGrid>div:last-child{grid-column:1/-1}#degGoogle .ggScope{gap:6px 10px}#degGoogle .ggGrid small{font-size:13px}#degGoogle .ggSync{gap:5px 12px}}
 </style>
+<style>
+#degPerf{--gpLine:#4c4166;--gpGold:#ffdb78;--gpDim:#cdc4e1;--gpMint:#75e4bf;color-scheme:dark;color:#fff7ec;background:#171428;width:min(1440px,96vw);max-width:100vw;max-height:94dvh;padding:0;border:1px solid #756597;border-radius:18px;box-shadow:0 22px 80px #090412ba;overscroll-behavior:contain;font:600 16px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.18px;scrollbar-color:#716284 #1c182d;overflow:auto}
+#degPerf::backdrop{background:#0b081ad9}
+body:has(#degPerf[open]){overflow:hidden}
+#degPerf *{box-sizing:border-box}
+#degPerf .gpHead,#degPerf .gpRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#degPerf .gpHead{position:sticky;z-index:5;top:0;padding:14px 24px;background:#221d36;border-bottom:1px solid var(--gpLine)}
+#degPerf .gpTag,#degPerf .gpKicker{color:var(--gpMint);font-size:13px;letter-spacing:1.5px;font-weight:700}
+#degPerf h2,#degPerf h3,#degPerf h4{letter-spacing:0;margin:0;border:0;padding:0;text-shadow:none;line-height:1.18}
+#degPerf h2,#degPerf h3{font:400 26px/1.12 "Lilita One",sans-serif;color:var(--gpGold)}
+#degPerf h3{font-size:22px;color:#fff1d9}
+#degPerf h4{font:700 18px/1.25 "Barlow Condensed",sans-serif;color:var(--gpGold);margin:15px 0 8px}
+#degPerf .gpSpace{flex:1}
+#degPerf .gpWrap{padding:16px 22px 24px}
+#degPerf .gpFilters{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr 1fr;gap:12px;margin-bottom:10px}
+#degPerf label{display:grid;gap:5px;min-width:0;color:var(--gpDim);font:600 15px/1.15 "Barlow Condensed",sans-serif}
+#degPerf input,#degPerf button,#degPerf select{margin:0;min-width:0;max-width:100%;padding:7px 11px;background:#2c2542;border:1px solid #63547e;color:#fff8ee;font:600 16px/1.15 "Barlow Condensed",sans-serif;border-radius:8px;height:38px;cursor:pointer;box-shadow:none}
+#degPerf input,#degPerf label select{width:100%}
+#degPerf #gpClose{font:400 26px/1 sans-serif;padding:0;width:38px}
+#degPerf button:hover,#degPerf select:hover,#degPerf summary:hover{color:var(--gpGold);border-color:var(--gpGold)}
+#degPerf :focus-visible{outline:2px solid #8ec5ff;outline-offset:2px}
+#degPerf #gpNotice{color:var(--gpDim);font-size:15px;margin:6px 0 16px}
+#degPerf .gpGrid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:16px;align-items:start}
+#degPerf section{min-width:0;background:#221d35;padding:18px;border-radius:14px;border:1px solid var(--gpLine)}
+#degPerf p,#degPerf .gpHint{margin:7px 0 12px;color:var(--gpDim);font-size:15px;line-height:1.35}
+#degPerf .gpWarn{color:#ffd591}
+#degPerf .gpAccounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:14px 0}
+#degPerf .gpAccount{border:1px solid #564770;border-radius:12px;padding:13px;background:linear-gradient(135deg,#33294c,#29223e)}
+#degPerf .gpAccount strong,#degPerf .gpStats strong{display:block;color:#fff2d6;font:400 24px/1.2 "Lilita One",sans-serif;white-space:nowrap;margin:3px 0}
+#degPerf .gpAccount strong{font-size:32px;color:var(--gpGold)}
+#degPerf .gpPair{display:flex;justify-content:space-between;gap:6px;padding:4px 0;color:var(--gpDim)}
+#degPerf .gpPair b{color:#fff8ef;font-weight:700}
+#degPerf .gpAccount .gpPair:first-of-type{margin-top:8px}
+#degPerf .gpStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--gpLine);border:1px solid var(--gpLine);border-radius:11px;overflow:hidden;margin:12px 0}
+#degPerf .gpStats>div{padding:11px 10px;background:#2c2542;min-width:0;color:var(--gpDim);font-size:15px}
+#degPerf .gpBadge{font-size:14px;color:var(--gpMint);white-space:nowrap}
+#degPerf .gpData{overflow:auto;max-height:492px;scrollbar-color:#695f81 #19152a;margin:8px 0;scrollbar-width:thin}
+#degPerf table{width:100%;white-space:nowrap;font:600 16px/1.2 "Barlow Condensed",sans-serif;color:#fff9ed;border-collapse:separate;border-spacing:0;margin:0}
+#degPerf td,#degPerf th{border:0;border-bottom:1px solid #ffffff18;text-align:right;vertical-align:middle;padding:10px 8px;white-space:nowrap;font:inherit;letter-spacing:0;line-height:1.2}
+#degPerf th{position:sticky;top:0;background:#332b49;color:var(--gpGold);font-size:14px;text-transform:none;z-index:2}
+#degPerf td:first-child,#degPerf th:first-child{text-align:left;position:sticky;left:0;background:#282239}
+#degPerf th:first-child{background:#332b49;z-index:3}
+#degPerf tbody tr:hover td{background:#382f4f}
+#degPerf small{display:block;font-size:14px;color:#c8bddf;font-weight:500}
+#degPerf .gpRate{color:var(--gpMint);font-weight:700}
+#degPerf .gpRet{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#degPerf .gpRet>div{padding:8px 2px;background:#1a162a;text-align:center;border-radius:8px}
+#degPerf .gpRet b{display:block;color:var(--gpMint);font:700 21px/1.45 "Barlow Condensed",sans-serif}
+#degPerf .gpStep{display:grid;grid-template-columns:116px 1fr 49px 62px;align-items:center;gap:8px;margin:9px 0}
+#degPerf .gpStep b,#degPerf .gpStep span:last-child{text-align:right;white-space:nowrap}
+#degPerf .gpTrack{height:8px;overflow:hidden;background:#141025;border-radius:4px}
+#degPerf .gpTrack i{display:block;height:100%;background:linear-gradient(90deg,#8272e2,#9fc7ff);border-radius:4px}
+#degPerf .gpStep.gpDone i{background:#6bdfbc}
+#degPerf .gpCall{color:#ffe7ae;border-left:3px solid var(--gpGold);padding:9px 12px;background:#393042;margin:12px 0;border-radius:0 8px 8px 0}
+#degPerf details{background:transparent;margin:14px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--gpLine);border-radius:0}
+#degPerf summary{font:600 16px/1.35 "Barlow Condensed",sans-serif;color:#a6d4ff;cursor:pointer;padding:2px 0}
+#degPerf .gpMode{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+#degPerf .gpMode button{height:34px;font-size:15px;padding:4px 10px}
+#degPerf button[aria-pressed=true]{color:#23192f;background:var(--gpGold);border-color:var(--gpGold)}
+#degPerf .gpLoading{padding:24px 0;color:var(--gpDim)}
+@media(max-width:1060px){#degPerf .gpGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#degPerf{max-height:100dvh;width:100vw;border-radius:0;border:0}#degPerf .gpHead{padding:10px 12px;gap:7px}#degPerf h2{font-size:22px}#degPerf .gpFilters{grid-template-columns:1fr 1fr;gap:8px}#degPerf .gpFilters label:first-child{grid-column:1/-1}#degPerf .gpWrap,#degPerf section{padding:12px}#degPerf .gpStep{grid-template-columns:103px 1fr 41px 49px;gap:5px;font-size:15px}#degPerf .gpRet b{font-size:18px}#degPerf small{font-size:13px}#degPerf .gpRet{gap:3px}#degPerf .gpStats strong{font-size:20px}#degPerf .gpStats>div{padding:9px 6px}#degPerf .gpAccounts{grid-template-columns:repeat(2,1fr);gap:5px}#degPerf .gpAccount{padding:9px}#degPerf .gpAccount:only-child{grid-column:1/-1}#degPerf .gpAccount strong{font-size:25px}#degPerf .gpPair{flex-wrap:wrap;gap:2px;font-size:14px}#degPerf .gpAccount .gpKicker{letter-spacing:.5px}#degPerf input,#degPerf select{padding:6px}#degPerf .gpMode button{padding:4px 7px}}
+@media(max-width:389px){#degPerf .gpAccounts{grid-template-columns:1fr}#degPerf .gpRet{grid-template-columns:repeat(3,1fr)}#degPerf .gpStats{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
 <div id="tip"></div>
@@ -401,7 +465,7 @@ function gate(msg){forgetRequests();$('#app').innerHTML=`<div class="card gate">
 // Expensive reports are loaded only on entry, explicit refresh, date change and the report timer.
 const DETAIL_MS=600000, LIVE_MS=7000, REC_MS=120000;
 let detailPaused=false,lastReport=0,reportSeq=0,notifyFeed=()=>{},startPanel=()=>load();
-const covered=()=>!!document.querySelector('#pv[open]');
+const covered=()=>!!document.querySelector('#pv[open],#degPerf[open]');
 const visiblePanel=()=>!!KEY&&!document.hidden&&!covered();
 async function load(){
   if(!KEY)return gate();
@@ -1310,7 +1374,7 @@ function setMode(m){if(m===MODE&&$('#app main')&&!detailPaused)return;reportSeq+
   if(m==='globe'){GLB=false;wake(true);loadGlobe()}else if(m==='tv'){TVB=false;BUYF_T=0;wake(true);loadLive()}else{wake(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#app').innerHTML='';load()}}
 const FWOFF=()=>{try{return localStorage.getItem('degp.fwOff')==='1'}catch(e){return false}};
 const fwTog=()=>`<button class="fwtog" type="button" aria-pressed="${!FWOFF()}" title="Yeni olay kartları, ses ve satış kutlaması">${FWOFF()?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'}</button>`;
-const modeSeg=()=>'<button type="button" class="pv-open" data-pv="">Oyuncu geliri</button>'+fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
+const modeSeg=()=>'<button type="button" class="pv-open" data-performance>Oyuncu ve reklam</button><button type="button" class="pv-open" data-pv="">Oyuncu geliri</button>'+fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
 const bindMode=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.querySelectorAll('.fwtog').forEach(b=>b.onclick=()=>{const off=!FWOFF();try{localStorage.setItem('degp.fwOff',off?'1':'0')}catch(e){}if(off&&window.__fwStop)__fwStop();document.querySelectorAll('.fwtog').forEach(x=>{x.setAttribute('aria-pressed',String(!off));x.textContent=off?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'})})};
 /* ================= KÜRE MODU: solda gerçek kıtalı noktalı dünya + günün satışı, sağda son olaylar =================
    Her olay (satın alma, yeni oyuncu, seviye, açılış...) ülkesinin üzerinde parlayan bir işaretle gösterilir.
@@ -2175,7 +2239,304 @@ dlg.addEventListener('close',()=>{
   if(MODE==='detail'&&lastReport&&Date.now()-lastReport<DETAIL_MS){liveStrip();loadRev(false)}
   else load()
 });
+})();
+</script>
+<dialog id="degPerf" aria-labelledby="gpTitle">
+ <div class="gpHead">
+  <div><div class="gpTag">DEAD END GARAGE</div><h2 id="gpTitle">Oyuncu ve reklam</h2></div>
+  <div class="gpSpace"></div>
+  <button type="button" id="gpRefresh">Yenile</button>
+  <button type="button" aria-label="Kapat" id="gpClose" autofocus>×</button>
+ </div>
+ <div class="gpWrap">
+  <div class="gpFilters">
+   <label>Dönem<select id="gpPeriod"><option value="0">Bugün</option><option value="1">Dün</option><option value="7">Son 7 tam gün</option><option value="14" selected>Son 14 tam gün</option><option value="30">Son 30 tam gün</option><option value="custom">Özel tarih</option></select></label>
+   <label>Başlangıç<input type="date" id="gpFrom"></label>
+   <label>Bitiş<input type="date" id="gpTo"></label>
+   <label>Ülke<select id="gpRegion"><option value="all">Tüm ülkeler</option></select></label>
+   <label>Platform<select id="gpPlatform"><option value="all">Tüm cihazlar</option><option value="ios">iPhone</option><option value="android">Android</option></select></label>
+  </div>
+  <div id="gpNotice" role="status"></div>
+  <div class="gpGrid">
+   <section aria-label="Reklam getirisi" id="gpAds"></section>
+   <section aria-label="Oyuncu davranışları" id="gpPlay"></section>
+  </div>
+ </div>
+</dialog>
+<script>
+(()=>{
+'use strict';
+// Read only aggregates supplied by analytics_range. All rates are percentages.
+// A missing observation is null. In particular, an empty denominator is not 0%.
+function degBehavior(j, retention) {
+  j = j || {};
+  const rows = x => Array.isArray(x) ? x : [];
+  const count = x => {
+    if (typeof x === 'string' && /^\d+$/.test(x)) x = Number(x);
+    return Number.isSafeInteger(x) && x >= 0 ? x : null;
+  };
+  const divide = (a, b) => a != null && b > 0 ? a / b : null;
+  const pct = (a, b) => a != null && b > 0 && a <= b ? 100 * a / b : null;
+  const ordinal = s => {
+    if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s)) return null;
+    const t = Date.parse(s);
+    return Number.isFinite(t) && new Date(t).toISOString().startsWith(s) ? t / 86400000 : null;
+  };
+  const from = ordinal(j.from), to = ordinal(j.to);
+  const inRange = d => d != null && (from == null || from <= d) && (to == null || to >= d);
+  const totals = j.totals || {};
+  const trend = rows(j.daily).filter(x => inRange(ordinal(x?.day))).map(x => ({
+    day: x.day, active: count(x.dau), installs: count(x.installs),
+    sessions: count(x.sessions), matches: count(x.matches)
+  })).sort((a,b) => a.day.localeCompare(b.day));
+  const periodDays = from != null && to != null ? to - from + 1 : count(j.days);
+  const completeDays = trend.length > 0 && periodDays === trend.length &&
+    trend.every((r,i) => i === 0 || ordinal(r.day) === ordinal(trend[i-1].day) + 1);
+  const sumDays = field => completeDays && trend.every(r => r[field] != null)
+    ? trend.reduce((s,r) => s + r[field], 0) : null;
+  // game_start counts starts. Lengths are measured for sessions which ended,
+  // so divide total seconds by sess.n, never by game_start or active devices.
+  const active = count(totals.active_period);
+  const sessions = count(totals.sessions_period) ?? sumDays('sessions');
+  const playerDays = sumDays('active');
+  const avgActiveDays = active > 0 && playerDays >= active && trend.every(r => r.active <= active)
+    ? playerDays / active : null;
+  const closedSessions = count(j.sess?.n);
+  const seconds = divide(count(j.sess?.sec), closedSessions);
+  const lengths = Array.from(rows(j.slen), count);
+  const sampled = lengths.length === 5 && !lengths.includes(null)
+    ? lengths.reduce((s,n) => s+n, 0) : null;
+  const shortSessionRate = closedSessions == null || sampled === closedSessions
+    ? pct(lengths[0], sampled) : null;
+
+  // Current highest stage for devices first seen in the selected period.
+  // Offer views and purchases are independent events, not sequential steps.
+  const funnel = new Map();
+  for (const r of rows(j.funnel)) {
+    if (typeof r?.k === 'string') funnel.set(r.k, funnel.has(r.k) ? null : count(r.n));
+  }
+  const installs = funnel.get('install') ?? count(totals.installs_period) ?? sumDays('installs');
+  const reached = k => {
+    const n = funnel.get(k);
+    return n != null && (installs == null || n <= installs) ? n : null;
+  };
+  const stages = [];
+  let bottleneck = null;
+  const checkpoints = [['install','Kurulum'],['st3','Bölüm 1-3'],['st5','Bölüm 1-5'],
+    ['st10','Bölüm 1-10'],['st20','Bölüm 2-10']];
+  for (const [key,label] of checkpoints) {
+    const prev = stages[stages.length - 1];
+    const n = key === 'install' ? installs : reached(key);
+    const previousN = prev?.n ?? null;
+    const lost = n != null && previousN != null && previousN >= n ? previousN - n : null;
+    const stage = {key,label,n,rate:pct(n,installs),previous:prev?.label ?? null,
+      previousN,lost,lossRate:pct(lost,previousN)};
+    stages.push(stage);
+    if (lost > (bottleneck?.lost || 0)) bottleneck = stage;
+  }
+  // Avoid reporting a "largest" drop across unknown or inconsistent checkpoints.
+  if (stages.slice(1).some(s => s.lost == null)) bottleneck = null;
+  const offerViewers = reached('offer'), buyers = reached('buy');
+
+  // Use separate retention data only if it covers the report. The standard
+  // panel may request a 60-day history independently of this date selection.
+  const covers = Array.isArray(retention?.cohorts) &&
+    (from == null || retention.from == null || (ordinal(retention.from) ?? Infinity) <= from) &&
+    (to == null || retention.to == null || (ordinal(retention.to) ?? -Infinity) >= to) &&
+    (!j.today || !retention.today || retention.today === j.today);
+  const source = covers ? retention : j;
+  const today = ordinal(source.today || j.today);
+  const cohorts = rows(source.cohorts).filter(c => inRange(ordinal(c?.day)));
+  const retentionRates = [1,3,7,14,30].map(day => {
+    const seen = new Set();
+    let n = 0, back = 0;
+    for (const c of cohorts) {
+      if (today == null || ordinal(c.day) + day >= today) continue;
+      const population = count(c.size), returned = count(c['d'+day]);
+      const id = c.day + '/' + (c.pf || 'all');
+      if (population == null || returned == null || returned > population || seen.has(id)) {
+        return {day,n:null,back:null,rate:null};
+      }
+      seen.add(id);
+      n += population;
+      back += returned;
+    }
+    return {day,n,back:n ? back : null,rate:pct(back,n)};
+  });
+  return {installs,active,sessions,sessionsPerActive:divide(sessions,active),avgActiveDays,
+    closedSessions,avgMinutes:seconds == null ? null : seconds / 60,shortSessionRate,
+    stages,bottleneck,offerViewers,buyers,buyerRate:pct(buyers,installs),
+    offerRate:pct(offerViewers,installs),trend,retention:retentionRates};
+}
+const el=s=>document.getElementById('gp'+s);
+const box=document.getElementById('degPerf'),ads=el('Ads'),play=el('Play'),notice=el('Notice');
+const from=el('From'),to=el('To'),cc=el('Region'),pf=el('Platform'),period=el('Period');
+const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:d}):'—';
+const rate=x=>Number.isFinite(x)?'%'+number(x,1):'—';
+const divide=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&y>0?100*x/y:null;
+const cost=(x,c)=>Number.isFinite(x)?(c==='USD'?'$':'₺')+(x/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const date=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?new Date(d+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'}):'—';
+const istanbul=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10);
+const os=p=>p==='ios'?'iPhone':'Android';
+const empty=(s)=>'<p class="gpLoading">'+s+'</p>';
+const table=(headers,rows)=>'<div class="gpData"><table><thead><tr>'+headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(txt=>'<td>'+txt+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const details=(label,content)=>'<details><summary>'+label+'</summary>'+content+'</details>';
+const field=(k,v)=>'<div class="gpPair"><span>'+k+'</span><b>'+v+'</b></div>';
+let regions;try{regions=new Intl.DisplayNames('tr',{type:'region'})}catch{}
+const country=c=>/^[A-Z]{2}$/.test(c)?regions?.of(c)||c:'—';
+let adMode='market',currAds=null,serial=0;
+function addCountries(codes){
+ const prev=cc.value,all=new Set([...cc.options].map(o=>o.value).filter(x=>x!=='all'));
+ for(const v of codes||[])if(/^[A-Z]{2}$/.test(v))all.add(v);
+ cc.options.length=1;
+ for(const v of [...all].sort((a,b)=>country(a).localeCompare(country(b),'tr')))cc.add(new Option(country(v)+' · '+v,v));
+ cc.value=prev;
+}
+function group(rows,key){
+ const groups=new Map();
+ for(const r of rows){
+  const id=[r.cur,...key(r)].join('|');
+  if(!groups.has(id))groups.set(id,{...r,spend_cents:0,value_cents:0,installs:0,purchases:0,imps:0,clicks:0});
+  const obj=groups.get(id);
+  for(const k of ['spend_cents','value_cents','installs','purchases','imps','clicks'])obj[k]+=r[k];
+ }
+ return [...groups.values()].map(r=>({...r,roas:divide(r.value_cents,r.spend_cents),cpi:r.installs?r.spend_cents/r.installs:null}));
+}
+function account(r){
+ const show=n=>cost(n,r.cur);
+ return '<article class="gpAccount"><div class="gpKicker">'+r.cur+' · META ROAS</div><strong>'+rate(r.roas)+'</strong>'+
+ field('Harcama',show(r.spend_cents))+field('Alışveriş değeri',show(r.value_cents))+
+ field('Kurulum',number(r.installs))+field('Kurulum maliyeti',show(r.cpi))+field('Satın alma',number(r.purchases))+'</article>';
+}
+const modes=[['market','Ülke ve cihaz'],['campaign','Kampanya'],['day','Günlük']];
+function adTable(){
+ const byDay=adMode==='day',byId=adMode==='campaign';
+ const list=group(currAds.rows,r=>byDay?[r.day]:byId?[r.campaign]:[r.cc,r.pf]);
+ list.sort((x,y)=>(byDay?y.day.localeCompare(x.day):0)||y.cur.localeCompare(x.cur)||y.spend_cents-x.spend_cents);
+ const markup=table([byDay?'Tarih':byId?'Kampanya':'Hedef','Harcama','Alışveriş','ROAS','Kurulum','CPI','Alım','Tıklama','Gösterim'],list.map(r=>{
+  const title=byDay?date(r.day)+' · '+r.cur:html(r.cc)+' · '+os(r.pf)+(byId?'<small>'+(r.objective==='install'?'Kurulum':'Satın alma')+' · …'+html(r.campaign.slice(-6))+'</small>':'');
+  return [title,cost(r.spend_cents,r.cur),cost(r.value_cents,r.cur),'<span class="gpRate">'+rate(r.roas)+'</span>',number(r.installs),cost(r.cpi,r.cur),number(r.purchases),number(r.clicks),number(r.imps)];
+ }));
+ el('AdTable').innerHTML=markup;
+ for(const btn of ads.querySelectorAll('[data-ag]'))btn.setAttribute('aria-pressed',String(btn.dataset.ag===adMode));
+}
+function exportAds(){
+ if(!currAds?.rows?.length)return;
+ const matrix=[['Tarih','Hedef ülke','Platform','Para birimi','Kampanya','Hedef','Harcama','Alışveriş değeri','ROAS (%)','Kurulum','CPI','Alım','Gösterim','Tıklama','Atıf']];
+ const raw=n=>Number.isFinite(n)?n.toFixed(2).replace('.',','):'';
+ for(const r of currAds.rows)matrix.push([r.day,r.cc,r.pf,r.cur,'ID '+r.campaign,r.objective,raw(r.spend_cents/100),raw(r.value_cents/100),raw(divide(r.value_cents,r.spend_cents)),r.installs,r.installs?raw(r.spend_cents/r.installs/100):'',r.purchases,r.imps,r.clicks,'1d_click']);
+ const uri=URL.createObjectURL(new Blob(['\ufeff'+matrix.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=uri;a.download='DEG-Meta-'+from.value+'-'+to.value+'-'+cc.value+'-'+pf.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(uri),3000);
+}
+ads.addEventListener('click',e=>{
+ if(!currAds)return;
+ const b=e.target.closest('[data-ag]');
+ if(b){adMode=b.dataset.ag;adTable()}
+ if(e.target.closest('#gpExport'))exportAds();
+});
+function renderAds(j){
+ if(!Array.isArray(j?.days)||!Array.isArray(j.rows)||!j.rows.every(r=>
+  ['USD','TRY'].includes(r.cur)&&['ios','android'].includes(r.pf)&&['purchase','install'].includes(r.objective)
+  &&/^\d{6,25}$/.test(r.campaign)&&/^[A-Z]{2}$/.test(r.cc)&&/^\d{4}-\d\d-\d\d$/.test(r.day)
+  &&['spend_cents','value_cents','installs','purchases','imps','clicks'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)
+ ))throw Error('invalid_snapshot');
+ currAds=j;
+ addCountries(j.countries);
+ const span=(Date.parse(to.value)-Date.parse(from.value))/86400000+1;
+ const last=date(j.through);
+ const header='<div class="gpRow"><h3>Reklamın geri dönüşü</h3><div class="gpSpace"></div><span class="gpBadge">Meta · '+last+' sonuna kadar</span></div>';
+ const info='<p>Meta’nın tıklamadan sonraki 1 gün içinde reklama bağladığı alışveriş değeri ÷ harcama. Mağaza kesintileri ve oyun içi reklam geliri bu hesaba dahil edilmedi.</p>';
+ const coverage=j.days.length<span?'<div class="gpCall">'+(j.days.length?'Yalnızca '+number(j.days.length)+' / '+number(span)+' günlük rapor var. Eksik günler hesaba katılmadı.':'Bu tarihler için Meta raporu henüz yok. Son rapor '+last+'.')+'</div>':'';
+ ads.innerHTML=header+info+coverage;
+ if(!j.rows.length){if(j.days.length)ads.innerHTML+=empty('Bu seçime ait kampanya kaydı yok.');return}
+ const totals=group(j.rows,()=>[]).sort((x,y)=>y.cur.localeCompare(x.cur));
+ ads.innerHTML+='<div class="gpAccounts">'+totals.map(account).join('')+'</div>'+
+ '<div class="gpMode">'+modes.map(([id,title])=>'<button type="button" data-ag="'+id+'">'+title+'</button>').join('')+'<div class="gpSpace"></div><button id="gpExport" type="button">CSV indir</button></div><div id="gpAdTable"></div>'+
+ '<p>Ülke ve cihaz kampanya adından gelir. CPI, kurulum başına maliyettir. Kampanyasız günler için tutar tahmin edilmez.</p>'+
+ details('ROAS nasıl okunur?', '<p>%40 ROAS, harcanan her 100 birim için Meta’nın 40 birim alışveriş bildirdiği anlamına gelir. TL ve dolar hesapları ayrı gösterilir. Kurulum ile satın alma adetleri Meta’nın olay sayılarıdır. Tek bir oyuncu birden fazla alım yapabilir.</p><p>Oyundaki kurulumları kampanyalara bağlayan kayıt yok. Oyuncu verisi organik trafiği de kapsar. Bu oran net kârı veya oyuncuların 7 ve 30 günlük getirisini ölçmez. Rapor günleri reklam hesabının saatine göredir.</p>');
+ adTable();
+}
+function renderPlayers(j){
+ if(!Array.isArray(j?.daily)||!j.totals||!j.funnel)throw Error('invalid_players');
+ addCountries(j.countries);
+ const b=degBehavior(j),bn=b.bottleneck;
+ const stat=(k,v)=>'<div>'+k+'<strong>'+v+'</strong></div>';
+ const step=(name,n,done=false)=>{
+  const r=divide(n,b.installs);
+  return '<div class="gpStep'+(done?' gpDone':'')+'"><span>'+name+'</span><div class="gpTrack"><i style="width:'+Math.min(100,r||0)+'%"></i></div><b>'+number(n)+'</b><span>'+rate(r)+'</span></div>';
+ };
+ const summary='<div class="gpRow"><h3>Oyuncu davranışları</h3><div class="gpSpace"></div><span class="gpBadge">Tüm kaynaklar</span></div>'+
+ '<p>Oyundaki tekil cihazlar · İstanbul saati. Organik oyuncular dahil. Ülke ve platform cihaz kaydından alınır.</p>'+
+ '<div class="gpStats">'+stat('Aktif oyuncu',number(b.active))+stat('Yeni oyuncu',number(b.installs))+stat('Açılış / aktif',number(b.sessionsPerActive,2))+
+ stat('Ort. aktif gün',number(b.avgActiveDays,1))+stat('Ort. oyun süresi',b.avgMinutes==null?'—':number(b.avgMinutes,1)+' dk')+stat('1 dk altı çıkış',rate(b.shortSessionRate))+'</div>'+
+ '<p>Süre bildiren '+number(b.closedSessions)+' çıkışın ortalaması. Bir açılışta birden fazla çıkış olabilir.</p>';
+ const trend=details('Günlük oyun hareketleri',table(['Tarih','Aktif','Yeni','Açılış','Geçilen bölüm'],b.trend.slice().reverse().map(x=>[date(x.day),number(x.active),number(x.installs),number(x.sessions),number(x.matches)])));
+ if(!b.installs){play.innerHTML=summary+empty('Bu dönemde yeni oyuncu kaydı yok.')+trend;return}
+ const ret='<h4>Yeni oyuncuların geri dönüşü</h4><div class="gpRet">'+b.retention.map(x=>'<div>D'+x.day+'<b>'+rate(x.rate)+'</b><small>'+(x.n?number(x.back)+' / '+number(x.n):x.n===0?'Bekliyor':'Veri eksik')+'</small></div>').join('')+'</div>'+
+ '<p>Tam o gün geri gelenler / ölçüm günü tamamlananlar. Daha uzun takip için dönemi genişlet.</p>';
+ const steps='<h4>İlk adımlar ve satın alma</h4><p>Seçili dönemde başlayanların bugüne kadarki kayıtları. Her oran tüm yeni oyuncular üzerinden hesaplanır.</p>'+
+ step('İlk vuruş',j.hit)+step('İlk parça takma',j.equip)+step('Teklif gördü',b.offerViewers)+step('Satın al’a bastı',j.tap)+step('Alıcı',b.buyers,true)+step('Tekrar aldı',j.repeat_buy,true);
+ const progress='<h4>Bölümlerde ilerleme</h4>'+b.stages.slice(1).map(x=>step(x.label,x.n)).join('')+
+ (bn?'<div class="gpCall">En büyük fark '+bn.previous+' → '+bn.label+' arasında. '+number(bn.previousN)+' oyuncudan '+number(bn.lost)+' kişi henüz bu aşamaya ulaşmadı.</div>':'');
+ const cohort=details('Başlangıç gününe göre geri dönüş',table(['Başlangıç','Yeni','D1','D3','D7','D14','D30'],(j.cohorts||[]).map(c=>[date(c.day),number(c.size),...[1,3,7,14,30].map(n=>plus(c.day,n)<j.today?rate(divide(c['d'+n],c.size)):'—')])));
+ play.innerHTML=summary+ret+steps+progress+trend+cohort;
+}
+function preset(){
+ const d=istanbul(),n=Number(period.value);
+ from.max=to.max=d;
+ if(period.value!=='custom'){from.value=plus(d,-n);to.value=n?plus(d,-1):d}
+}
+function clearView(){
+ serial++;currAds=null;notice.textContent='';play.replaceChildren();ads.replaceChildren();
+}
+function refresh(){
+ if(!box.open||!KEY)return;
+ clearView();
+ const id=serial,k=KEY,f=from.value,t=to.value;
+ if(!f||!t||f>t||t>istanbul()||(Date.parse(t)-Date.parse(f))/86400000>=90){
+  notice.textContent='Bugünü aşmayan, en çok 90 günlük geçerli bir aralık seç.';return
+ }
+ const params={p_key:k,p_from:f,p_to:t,p_cc:cc.value,p_pf:pf.value};
+ const current=()=>id===serial&&box.open&&KEY===k;
+ notice.textContent=date(f)+' – '+date(t)+' · '+cc.selectedOptions[0].textContent+' · '+pf.selectedOptions[0].textContent+(t===istanbul()?' · Bugün devam ediyor.':'')+' · Kampanyalarla tek tek oyuncular eşleştirilemiyor.';
+ async function pull(fn,target,label,render){
+  target.innerHTML=empty(label+' yükleniyor…');
+  try{const data=await rpc(fn,params);if(current())render(data)}
+  catch(e){
+   if(!current())return;
+   if(badKey(e)){KEY='';try{localStorage.removeItem('degpanel.key')}catch{}box.close();gate('Şifre yanlış.');return}
+   target.innerHTML=empty(label+' alınamadı. Yenile ile tekrar dene veya dönemi kısalt.');
+  }
+ }
+ pull('analytics_meta_v1',ads,'Reklam verileri',renderAds);
+ pull('analytics_growth_v1',play,'Oyuncu verileri',renderPlayers);
+}
+period.onchange=()=>{preset();refresh()};
+from.onchange=to.onchange=()=>{period.value='custom';refresh()};
+cc.onchange=pf.onchange=()=>refresh();
+el('Refresh').onclick=()=>{preset();refresh()};
+el('Close').onclick=()=>box.close();
+function openReport(){
+ if(!KEY||box.open)return;
+ if(typeof recHide==='function')recHide(true);
+ preset();box.showModal();box.scrollTop=0;refresh();
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-performance]'))openReport()});
+let directPerf=new URLSearchParams(location.search).has('performans');
+const originalStart=startPanel;
+startPanel=()=>{if(directPerf&&KEY)openReport();else originalStart()};
+box.addEventListener('close',()=>{
+ if(box.open)return;
+ clearView();cc.options.length=1;pf.value='all';adMode='market';
+ if(!KEY)return;
+ if(directPerf){directPerf=false;const u=new URL(location.href);u.searchParams.delete('performans');history.replaceState(null,'',u);originalStart()}
+ else if(!document.hidden)load()
+});
+new MutationObserver(()=>{if(box.open&&!KEY)box.close()}).observe(document.getElementById('app'),{childList:true});
 startPanel();
+
 })();
 </script>
 </body>
