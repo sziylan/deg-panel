@@ -430,6 +430,17 @@ body:has(#degPerf[open]){overflow:hidden}
 @media(max-width:1060px){#degPerf .gpGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){#degPerf{max-height:100dvh;width:100vw;border-radius:0;border:0}#degPerf .gpHead{padding:10px 12px;gap:7px}#degPerf h2{font-size:22px}#degPerf .gpFilters{grid-template-columns:1fr 1fr;gap:8px}#degPerf .gpFilters label:first-child{grid-column:1/-1}#degPerf .gpWrap,#degPerf section{padding:12px}#degPerf .gpStep{grid-template-columns:103px 1fr 41px 49px;gap:5px;font-size:15px}#degPerf .gpRet b{font-size:18px}#degPerf small{font-size:13px}#degPerf .gpRet{gap:3px}#degPerf .gpStats strong{font-size:20px}#degPerf .gpStats>div{padding:9px 6px}#degPerf .gpAccounts{grid-template-columns:repeat(2,1fr);gap:5px}#degPerf .gpAccount{padding:9px}#degPerf .gpAccount:only-child{grid-column:1/-1}#degPerf .gpAccount strong{font-size:25px}#degPerf .gpPair{flex-wrap:wrap;gap:2px;font-size:14px}#degPerf .gpAccount .gpKicker{letter-spacing:.5px}#degPerf input,#degPerf select{padding:6px}#degPerf .gpMode button{padding:4px 7px}}
 @media(max-width:389px){#degPerf .gpAccounts{grid-template-columns:1fr}#degPerf .gpRet{grid-template-columns:repeat(3,1fr)}#degPerf .gpStats{grid-template-columns:repeat(2,1fr)}}
+#degPerf #gpRoas{margin-bottom:16px;border-color:#655487;background:linear-gradient(155deg,#2c2543,#211e35 72%)}
+#gpRoas .gpData{max-height:385px}
+#degPerf #gpRoas .roValue{color:#ffe1a1}
+#degPerf #gpRoas .roOS{display:inline-block;font-size:13px;padding:1px 5px;border:1px solid #64587b;border-radius:5px;margin-left:4px;color:#d2c6ef}
+#degPerf #gpRoas td{font-variant-numeric:tabular-nums;padding:11px}
+#degPerf #gpRoas td:first-child{max-width:206px;white-space:normal}
+#degPerf #gpRoas .roCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+#degPerf #gpRoas .roCards>div{background:#18162b;border-radius:10px;padding:12px 14px;color:#dad1ea}
+#degPerf #gpRoas .roCards strong{display:block;font:400 24px/1.35 "Lilita One",sans-serif;color:#ffe7a6;margin:3px 0}
+#degPerf #gpRoas .roCards>div:last-child strong{color:var(--gpMint)}
+@media(max-width:800px){#degPerf #gpRoas .roCards{grid-template-columns:repeat(2,minmax(0,1fr))}#degPerf #gpRoas .roCards>div:last-child{grid-column:span 2}#degPerf #gpRoas td:first-child{max-width:122px}#degPerf #gpRoas td{padding:9px 7px}#degPerf #gpRoas .roOS{display:block;width:max-content;margin:3px 0 0}#degPerf #gpRoas .gpMode .gpSpace{display:none}}
 </style>
 </head>
 <body>
@@ -1374,7 +1385,7 @@ function setMode(m){if(m===MODE&&$('#app main')&&!detailPaused)return;reportSeq+
   if(m==='globe'){GLB=false;wake(true);loadGlobe()}else if(m==='tv'){TVB=false;BUYF_T=0;wake(true);loadLive()}else{wake(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#app').innerHTML='';load()}}
 const FWOFF=()=>{try{return localStorage.getItem('degp.fwOff')==='1'}catch(e){return false}};
 const fwTog=()=>`<button class="fwtog" type="button" aria-pressed="${!FWOFF()}" title="Yeni olay kartları, ses ve satış kutlaması">${FWOFF()?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'}</button>`;
-const modeSeg=()=>'<button type="button" class="pv-open" data-performance>Oyuncu ve reklam</button><button type="button" class="pv-open" data-pv="">Oyuncu geliri</button>'+fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
+const modeSeg=()=>'<button type="button" class="pv-open" data-performance>Oyuncu ve reklam · ROAS</button><button type="button" class="pv-open" data-pv="">Oyuncu geliri</button>'+fwTog()+`<div class="seg modeseg" role="group" aria-label="Görünüm"><button data-mode="tv" aria-pressed="${MODE==='tv'}">Basit</button><button data-mode="detail" aria-pressed="${MODE==='detail'}">Detaylı</button><button data-mode="globe" aria-pressed="${MODE==='globe'}">Dünya</button></div>`;
 const bindMode=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.querySelectorAll('.fwtog').forEach(b=>b.onclick=()=>{const off=!FWOFF();try{localStorage.setItem('degp.fwOff',off?'1':'0')}catch(e){}if(off&&window.__fwStop)__fwStop();document.querySelectorAll('.fwtog').forEach(x=>{x.setAttribute('aria-pressed',String(!off));x.textContent=off?'🔕 Bildirimler kapalı':'🔔 Bildirimleri kapat'})})};
 /* ================= KÜRE MODU: solda gerçek kıtalı noktalı dünya + günün satışı, sağda son olaylar =================
    Her olay (satın alma, yeni oyuncu, seviye, açılış...) ülkesinin üzerinde parlayan bir işaretle gösterilir.
@@ -2250,13 +2261,14 @@ dlg.addEventListener('close',()=>{
  </div>
  <div class="gpWrap">
   <div class="gpFilters">
-   <label>Dönem<select id="gpPeriod"><option value="0">Bugün</option><option value="1">Dün</option><option value="7">Son 7 tam gün</option><option value="14" selected>Son 14 tam gün</option><option value="30">Son 30 tam gün</option><option value="custom">Özel tarih</option></select></label>
+   <label>Dönem<select id="gpPeriod"><option value="0">Bugün</option><option value="1">Dün</option><option value="3">Son 3 tam gün</option><option value="7">Son 7 tam gün</option><option value="14" selected>Son 14 tam gün</option><option value="30">Son 30 tam gün</option><option value="60">Son 60 tam gün</option><option value="90">Son 90 tam gün</option><option value="custom">Özel tarih</option></select></label>
    <label>Başlangıç<input type="date" id="gpFrom"></label>
    <label>Bitiş<input type="date" id="gpTo"></label>
    <label>Ülke<select id="gpRegion"><option value="all">Tüm ülkeler</option></select></label>
    <label>Platform<select id="gpPlatform"><option value="all">Tüm cihazlar</option><option value="ios">iPhone</option><option value="android">Android</option></select></label>
   </div>
   <div id="gpNotice" role="status"></div>
+  <section aria-label="Ülke ve platforma göre ROAS" id="gpRoas"></section>
   <div class="gpGrid">
    <section aria-label="Reklam getirisi" id="gpAds"></section>
    <section aria-label="Oyuncu davranışları" id="gpPlay"></section>
@@ -2367,6 +2379,166 @@ function degBehavior(j, retention) {
     closedSessions,avgMinutes:seconds == null ? null : seconds / 60,shortSessionRate,
     stages,bottleneck,offerViewers,buyers,buyerRate:pct(buyers,installs),
     offerRate:pct(offerViewers,installs),trend,retention:retentionRates};
+}
+// Calendar = all receipts and AdMob on the selected dates. Cohorts = revenue
+// through a given age for devices first seen on a spend day, in that market.
+// Every aggregate is formed from amounts. We never average percentages.
+async function degRoas(meta,data,google,fx) {
+ const ages=[0,1,3,7,14,30], ms=86400000;
+ const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d);
+ const add=(d,n)=>new Date(Date.parse(d)+ms*n).toISOString().slice(0,10);
+ const requireOk=ok=>{if(!ok)throw Error('invalid_roas_data')};
+ const count=v=>Number.isSafeInteger(v)&&v>=0;
+ const marketOk=r=>/^[A-Z]{2}$/.test(r.cc)&&['ios','android'].includes(r.pf);
+ const {from,to,today}=data;
+ requireOk([from,to,today].every(iso)&&from<=to&&to<=today&&add(from,90)>to&&
+  meta.from===from&&meta.to===to&&meta.today===today&&
+  [meta.days,meta.rows,data.sales,data.cohorts,data.ads,data.period].every(Array.isArray));
+ const inside=d=>iso(d)&&from<=d&&d<=to;
+ const inScope=r=>(!data.pf||data.pf==='all'||data.pf===r.pf)&&(!data.cc||data.cc==='all'||data.cc===r.cc);
+ const ageOk=r=>count(r.age)&&r.age<=30&&add(r.day,r.age)<=today;
+ const checked=new Set(meta.days.filter(inside)),span=1+(Date.parse(to)-Date.parse(from))/ms;
+ const missed=span-checked.size;
+ const status=google?.statuses?.find(r=>r.source==='admob');
+ const adThrough=iso(status?.last_day)?status.last_day:null;
+ const official=new Map(),campaigns=new Set(),groups=new Map(),cohortMap=new Map();
+ const rates=[];
+ for(const row of meta.rows){
+  const key=row.day+'/'+row.campaign;
+  requireOk(checked.has(row.day)&&marketOk(row)&&inScope(row)&&count(row.spend_cents)&&
+   count(row.value_cents)&&['TRY','USD'].includes(row.cur)&&!campaigns.has(key));
+  campaigns.add(key);rates.push({day:row.day,cur:row.cur,loc:row.spend_cents/100});
+ }
+ for(const row of [...data.sales,...data.period,...data.cohorts,...data.ads])
+   requireOk(inside(row.day)&&marketOk(row)&&inScope(row));
+ for(const r of data.sales.concat(data.ads))requireOk(ageOk(r));
+ for(const r of data.sales.concat(data.period)){
+  requireOk(count(r.n)&&r.n>0);rates.push({day:add(r.day,r.age||0),cur:r.cur,loc:r.loc});
+ }
+ await fx.load(rates);
+ let priorFX=false;
+ function usd(day,cur,loc){
+  if(!Number.isFinite(loc)||loc<0||!cur)return null;
+  if(loc===0)return 0;
+  const q=fx.quote(day,cur,loc);
+  if(!q||!Number.isFinite(q.usd)||q.usd<0)return null;
+  if(q.date&&q.date!==day)priorFX=true;
+  return q.usd;
+ }
+ const blank=()=>({spend:0,sales:0,ads:0,n:0,installs:0,metaValue:0,missing:0,missingSpend:0,
+  pending:0,estimated:0,sdk:0,tests:0,groups:0});
+ const merge=(a,b)=>{for(const k of Object.keys(blank()))a[k]+=b[k]||0;return a};
+ const shell=()=>({period:blank(),steps:Object.fromEntries(ages.map(h=>[h,blank()]))});
+ function market(r){
+  const k=r.cc+'/'+r.pf;
+  if(!groups.has(k))groups.set(k,{cc:r.cc,pf:r.pf,...shell()});
+  return groups.get(k);
+ }
+ const id=(r,day)=>[day,r.cc,r.pf].join('/');
+ function install(r){
+  const k=id(r,r.day);
+  if(!cohortMap.has(k))cohortMap.set(k,{day:r.day,cc:r.cc,pf:r.pf,base:blank(),events:new Map(),steps:{}});
+  return cohortMap.get(k);
+ }
+ function event(r){
+  const c=install(r);
+  if(!c.events.has(r.age))c.events.set(r.age,blank());
+  return c.events.get(r.age);
+ }
+ for(const r of meta.rows){
+  if(!r.spend_cents&&!r.value_cents)continue;
+  const spend=usd(r.day,r.cur,r.spend_cents/100), metaVal=usd(r.day,r.cur,r.value_cents/100);
+  for(const s of [market(r).period,install(r).base]){
+   if(spend===null)s.missingSpend++;else s.spend+=spend;
+   s.metaValue+=metaVal||0;
+  }
+ }
+ for(const r of data.cohorts){
+  requireOk(count(r.installs));
+  install(r).base.installs+=r.installs;
+  market(r).period.installs+=r.installs;
+ }
+ function sale(r,s){
+  const gross=usd(add(r.day,r.age||0),r.cur,r.loc);
+  if(gross===null)s.missing+=r.n;else s.sales+=gross;
+  s.n+=r.n;s.tests+=r.tests||0;
+ }
+ for(const r of data.period)sale(r,market(r).period);
+ for(const r of data.sales)sale(r,event(r));
+ for(const a of google?.rows||[]){
+  if(a.source!=='admob')continue;
+  const r={cc:a.country,pf:a.platform};
+  if(!inScope(r))continue;
+  requireOk(iso(a.day)&&marketOk(r)&&a.currency==='USD'&&count(a.micros)&&count(a.impressions));
+  const k=id(r,a.day);
+  requireOk(!official.has(k));official.set(k,a);
+  if(inside(a.day)&&a.micros)market(r).period.ads+=a.micros/1e6;
+ }
+ // One distribution basis for every cohort sharing the same calendar cell.
+ // If Google has more impressions, the unobserved share remains unassigned.
+ const used=new Map(),seen=new Set();
+ for(const a of data.ads){
+  for(const [x,y] of [['shown','allShown'],['paid','allPaid'],['micros','allMicros'],['rewards','allRewards']])
+   requireOk(count(a[x])&&count(a[y])&&a[x]<=a[y]);
+  const day=add(a.day,a.age), k=id(a,day), u=k+'/'+a.day;
+  requireOk(!seen.has(u)&&a.paid<=a.shown&&a.allPaid<=a.allShown);seen.add(u);
+  const s=event(a),g=official.get(k);
+  if(g){
+   let weight=0;
+   if(a.allShown>=a.allRewards&&a.allShown>0){
+    const fraction=a.allPaid===a.allShown&&a.allMicros>0?a.micros/a.allMicros:a.shown/a.allShown;
+    weight=fraction*a.allShown/Math.max(a.allShown,g.impressions);
+   }else if(a.allRewards)weight=a.rewards/Math.max(a.allRewards,g.impressions);
+   used.set(k,(used.get(k)||0)+weight);requireOk(used.get(k)<=1.0000001);
+   s.ads+=g.micros*weight/1e6;if(weight)s.estimated++;
+   if(g.impressions>Math.max(a.allShown,a.allRewards))s.pending++;
+  }else{
+   if(a.paid){s.ads+=a.micros/1e6;s.sdk++}
+   if(a.paid<Math.max(a.shown,a.rewards))s.pending++;
+  }
+ }
+ const pct=(v,s)=>s>0?100*v/s:null;
+ function finish(s,isPeriod=false){
+  const ready=!s.missingSpend&&!s.missing&&(!isPeriod||!missed);
+  s.income=s.sales+s.ads;
+  s.partialAds=isPeriod?(!adThrough||adThrough<to||status?.status==='error'):!!(s.pending||s.sdk);
+  s.roas=ready?pct(isPeriod?s.sales:s.income,s.spend):null;
+  s.allRoas=ready&&(!isPeriod||!s.partialAds)?pct(s.income,s.spend):null;
+  s.saleRoas=ready?pct(s.sales,s.spend):null;
+  s.metaRoas=ready?pct(s.metaValue,s.spend):null;
+  return s;
+ }
+ const cohorts=[],total=shell(),matched=shell(),daily=new Map();
+ for(const c of cohortMap.values()){
+  if(!checked.has(c.day)||(!c.base.spend&&!c.base.missingSpend))continue;
+  const m=market(c);
+  if(!daily.has(c.day))daily.set(c.day,{day:c.day,...shell()});
+  const dd=daily.get(c.day);
+  merge(dd.period,c.base);
+  const s={...c.base,groups:1};
+  for(let age=0;age<=30;age++){
+   const end=add(c.day,age);
+   if(end>=today)break;
+   if(c.events.has(age))merge(s,c.events.get(age));
+   if(!adThrough||end>adThrough||status?.status==='error')s.pending++;
+   if(!ages.includes(age))continue;
+   c.steps[age]=finish({...s});
+   for(const group of [m,total,dd])merge(group.steps[age],s);
+  }
+  cohorts.push(c);
+ }
+ const markets=[...groups.values()].sort((a,b)=>b.period.spend-a.period.spend||
+   b.period.sales-a.period.sales||b.period.ads-a.period.ads||a.cc.localeCompare(b.cc));
+ for(const m of markets){
+  merge(total.period,m.period);
+  if(m.period.spend||m.period.missingSpend)merge(matched.period,m.period);
+ }
+ for(const m of [...markets,total,matched,...daily.values()]){
+  finish(m.period,true);
+  for(const h of ages)finish(m.steps[h]);
+ }
+ return {ages,markets,cohorts,total,matched,daily:[...daily.values()].sort((a,b)=>b.day.localeCompare(a.day)),
+  span,missed,adThrough,adError:status?.status==='error',metaThrough:meta.through,priorFX,today,from,to};
 }
 const el=s=>document.getElementById('gp'+s);
 const box=document.getElementById('degPerf'),ads=el('Ads'),play=el('Play'),notice=el('Notice');
@@ -2483,13 +2655,116 @@ function renderPlayers(j){
  const cohort=details('Başlangıç gününe göre geri dönüş',table(['Başlangıç','Yeni','D1','D3','D7','D14','D30'],(j.cohorts||[]).map(c=>[date(c.day),number(c.size),...[1,3,7,14,30].map(n=>plus(c.day,n)<j.today?rate(divide(c['d'+n],c.size)):'—')])));
  play.innerHTML=summary+ret+steps+progress+trend+cohort;
 }
+const roasBox=el('Roas');
+let roasData=null,roasAge=0,roasMode='markets';
+const usdLabel=v=>Number.isFinite(v)?(v>0&&v<.005?'&lt; $0,01':cost(100*v,'USD')):'—';
+const place=r=>html(country(r.cc))+' <small class="roOS">'+(r.pf==='ios'?'iOS':'Android')+'</small>';
+async function loadRoas(metaJob,params,current){
+ roasBox.innerHTML=empty('ROAS hesaplanıyor…');
+ const {p_key,p_from,p_to,p_pf,p_cc}=params;
+ const cutoff=plus(p_to,30);
+ try{
+  const [meta,raw,google]=await Promise.all([metaJob,rpc('analytics_roas_v1',params),
+   rpc('analytics_google_v1',{p_key,p_from,p_to:cutoff>istanbul()?istanbul():cutoff}).catch(e=>{if(badKey(e))throw e;return null})]);
+  if(!current())return;
+  if(!meta)throw Error('meta');
+  const model=await degRoas(meta,{...raw,pf:p_pf,cc:p_cc},google,DegFX);
+  if(!current())return;
+  roasData=model;addCountries(model.markets.map(m=>m.cc));paintRoas();
+ }catch(e){
+  if(!current())return;
+  if(badKey(e)){KEY='';try{localStorage.removeItem('degpanel.key')}catch{}box.close();gate('Şifre yanlış.');return}
+  roasBox.innerHTML='<h3>ROAS</h3><div class="gpCall">Harcama ve oyuncu kayıtları birleştirilemedi. Yenile ile tekrar dene veya daha kısa bir dönem seç.</div>';
+ }
+}
+function paintRoas(){
+ const x=roasData;
+ if(!x)return;
+ const {ages,total,matched,markets}=x,p=total.period,paid=markets.filter(m=>m.period.spend||m.period.missingSpend);
+ const modes=[['markets','Ülke ve platform'],['days','Kurulum günü'],['breakdown','Gelir ayrıntısı'],['period','Dönem geliri']];
+ const calendar=roasMode==='period',byDay=roasMode==='days',detail=roasMode==='breakdown';
+ const warn=[];
+ if(x.missed)warn.push('Meta’da '+x.span+' günün '+x.missed+' günü eksik. Yalnızca raporu gelen kurulum günleri hesaplandı. Dönem oranı bekliyor.');
+ if(!x.adThrough||x.adThrough<x.to||x.adError)warn.push('AdMob raporu eksik. Dönem toplam ROAS’ı bekliyor. Kurulum tablosunda varsa oyun içi reklam kaydı kullanıldı.');
+ if(p.missingSpend||p.missing||ages.some(h=>total.steps[h].missing))warn.push('Tutarı veya kuru eksik kayıtlar var. Etkilenen oranlar gösterilmiyor.');
+ const head='<div class="gpRow"><h3>ROAS · Satış + AdMob</h3><div class="gpSpace"></div><span class="gpBadge">Meta · '+date(x.metaThrough)+' &nbsp; AdMob · '+date(x.adThrough)+'</span></div>'+
+ '<div class="gpMode">'+modes.map(([mode,name])=>'<button type="button" data-roas="'+mode+'" aria-pressed="'+(mode===roasMode)+'">'+name+'</button>').join('')+
+ '<div class="gpSpace"></div><button type="button" data-roas="export">ROAS CSV indir</button></div>'+
+ (warn.length?'<div class="gpCall">'+warn.join(' ')+'</div>':'');
+ const percent=(v,partial=false)=>Number.isFinite(v)?'<b class="'+(v>=100?'gpRate':'roValue')+'">'+(partial?'≈ ':'')+rate(v)+'</b>':'—';
+ const spend=s=>s.missingSpend?'Kur eksik':usdLabel(s.spend);
+ const stats=items=>'<div class="roCards">'+items.map(([label,value,sub])=>'<div>'+label+'<strong>'+value+'</strong><small>'+sub+'</small></div>').join('')+'</div>';
+ let main='';
+ if(calendar){
+  const line=(name,s)=>[name,spend(s),number(s.n),usdLabel(s.sales),x.adThrough?usdLabel(s.ads):'—',s.partialAds?'—':usdLabel(s.income),rate(s.metaRoas),rate(s.roas),percent(s.allRoas)];
+  const columns=['Pazar','Harcama','Satış adedi','Brüt satış','AdMob','Gelir','Meta ROAS','Satış ROAS','Toplam ROAS'];
+  const other=markets.filter(m=>!m.period.spend&&!m.period.missingSpend&&(m.period.n||m.period.ads));
+  main='<p>Seçilen günlerdeki tüm oyuncuların brüt satışları ve AdMob geliri. Eski oyuncular ve Meta’nın ilişkilendirmediği satışlar dahil.</p>'+
+   stats([['Harcama',spend(p),'Meta · '+(x.span-x.missed)+' / '+x.span+' gün'],['Brüt satış',usdLabel(p.sales),p.n+' işlem'],['AdMob',x.adThrough?usdLabel(p.ads):'—',p.partialAds?'Eksik dönem':'Tahmini gelir'],['Reklam verilen pazarlar',rate(matched.period.allRoas),'Satış + AdMob'],['Tüm pazarlar',rate(p.allRoas),'Harcamasız ülkeler dahil']])+
+   table(columns,[...paid.map(m=>line(place(m),m.period)),line('<b>Reklam verilenler</b>',matched.period),line('<b>Tüm pazarlar</b>',p)])+
+   (other.length?'<h4>'+(x.missed?'Harcama kaydı bulunmayanlar':'Reklam harcaması olmayanlar')+'</h4>'+table(columns,other.map(m=>line(place(m),m.period))):'')+
+   (p.tests?'<p>Test cihazlarındaki '+number(p.tests)+' gerçek ödeme dönem toplamına dahil.</p>':'');
+ }else{
+  const info='D0 ilk oyun günü, D7 ilk günden 7. günün sonuna kadar biriken gelirdir. Her sütuna yalnız o günü tamamlayan gruplar ve onlara ait harcama girer.';
+  const s=total.steps[roasAge];
+  const cell=c=>!c?.groups?'—':percent(c.roas,c.partialAds);
+  const sel='<div class="gpMode">'+ages.map(h=>'<button type="button" data-age="'+h+'" aria-pressed="'+(h===roasAge)+'">D'+h+'</button>').join('')+'</div>';
+  const groupLine=(name,g)=>[name,spend(g.period),...ages.map(h=>cell(g.steps[h]))];
+  const detailLine=(name,q)=>[name,number(q.groups),number(q.installs),spend(q),number(q.n),usdLabel(q.sales),usdLabel(q.ads),usdLabel(q.income),rate(q.saleRoas),cell(q)];
+  main='<p>Seçilen tarihlerde reklam harcaması olan ülke ve platformlarda oyuna ilk kez girenler. Meta’ya bağlanmayan satışlar ve organik oyuncular dahil.</p>';
+  if(!paid.length)main+=empty('Bu seçimde harcama kaydı yok. Tüm satışlar için Dönem geliri’ni aç.');
+  else if(detail){
+   main+=sel+'<h4>D'+roasAge+' · Birikimli gelir</h4>'+
+    (s.groups?table(['Pazar','Grup','Yeni cihaz','Harcama','Satış adedi','Brüt satış','Reklam payı','Gelir','Satış ROAS','ROAS'],[
+     ...paid.filter(m=>m.steps[roasAge].groups).map(m=>detailLine(place(m),m.steps[roasAge])),detailLine('<b>Toplam</b>',s)
+    ]):empty('Bu gün henüz tamamlanmadı. Daha eski bir kurulum tarihi seç.'))+
+    '<p>Her grup aynı gün, ülkede ve platformda oyuna başlayan cihazları kapsar. Reklam payı tahminidir.</p>';
+  }else{
+   const entries=byDay?x.daily:paid;
+   main+=table([byDay?'Kurulum günü':'Pazar','Harcama',...ages.map(h=>'D'+h)],[
+    groupLine('<b>Toplam</b>',total),...entries.map(g=>groupLine(byDay?date(g.day):place(g),g))])+
+    '<p>Harcama sütunu seçilen dönemin tamamını gösterir. Her oranın kendi harcaması ve gelirini <b>Gelir ayrıntısı</b> bölümünden inceleyebilirsin.</p>';
+  }
+  main+='<p>'+info+' <b>—</b> henüz tamamlanmadı veya veri yok. <b>≈</b> eksik reklam ölçümü. Reklam payları tahminidir.</p>';
+ }
+ roasBox.innerHTML=head+main+details('ROAS nasıl hesaplanıyor?',
+  '<p>Ülke, paneldeki cihaz bölgesidir. Günler Türkiye saatine göredir. Kurulum grupları ilk açılış gününe göre belirlenir. Seçilen bitiş tarihinden sonra yapılan alımlar da ilgili D gününe kadar izlenir. Bu, bireysel reklam ilişkilendirmesi sağlamaz.</p>'+
+  '<p>Kurulum ROAS’ı = (birikmiş brüt satış + tahmini reklam payı) / kurulum günlerinin harcaması. Önceki günlerde kuranlar ve işaretli test cihazları bu gruplara girmez. Farklı gün sütunlarında farklı gruplar olabildiği için aynı kurulum gününü takip etmek için Kurulum günü’nü seç.</p>'+
+  '<p>AdMob geliri aynı gün, ülke ve platformdaki tüm oyuncular arasında, varsa bildirilen reklam tutarlarına, yoksa gösterim veya izlenen ödüllü reklam sayılarına göre paylaştırılır. Eşleşmeyen kısım gruplara eklenmez. AdMob satırı yoksa cihazın bildirdiği tutar geçici olarak kullanılır. Aynı gelir iki kez eklenmez.</p>'+
+  '<p>Dönem gelirinde tüm mağaza satışları bir defa sayılır. Meta satış değeri yalnız karşılaştırma içindir. Satış ROAS’ı brüt satış / harcama, toplam ROAS ise AdMob dahil gelir / harcamadır. Tutarlar USD. Reklam gideri harcama gününün, satışlar ödeme gününün referans kuruyla çevrilir. '+(x.priorFX?'Bazı satış veya giderler için son yedi günün en yakın kuru kullanıldı. ':'')+'Mağaza komisyonu düşülmedi.</p>');
+}
+function exportRoas(){
+ const x=roasData;if(!x)return;
+ const value=v=>Number.isFinite(v)?v.toFixed(4).replace('.',','):'';
+ const data=[['Tür','Başlangıç','Bitiş','Ülke','Platform','Gün','Kurulum','Harcama USD','İşlem','Brüt USD','Reklam USD','Satış ROAS %','AdMob dahil ROAS %','Durum']];
+ for(const m of x.markets){
+  const p=m.period;
+  data.push(['Dönem',x.from,x.to,m.cc,m.pf,'',p.installs,p.missingSpend?'':value(p.spend),p.n,value(p.sales),x.adThrough?value(p.ads):'',value(p.roas),value(p.allRoas),[x.missed?'Meta eksik':'',p.partialAds?'AdMob eksik':'',p.missing||p.missingSpend?'Kur veya fiyat eksik':''].filter(Boolean).join(' ')]);
+ }
+ for(const c of x.cohorts)for(const h of x.ages){
+  const q=c.steps[h];if(!q)continue;
+  data.push(['Kurulum',c.day,plus(c.day,h),c.cc,c.pf,'D'+h,q.installs,q.missingSpend?'':value(q.spend),q.n,value(q.sales),value(q.ads),value(q.saleRoas),value(q.roas),q.missing||q.missingSpend?'Kur veya fiyat eksik':q.partialAds?'Kısmi reklam':'Tahmini reklam payı']);
+ }
+ const url=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='DEG-ROAS-'+x.from+'-'+x.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+roasBox.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn||!roasData)return;
+ if(btn.dataset.roas==='export'){exportRoas();return}
+ if(btn.dataset.roas)roasMode=btn.dataset.roas;
+ else if(btn.dataset.age)roasAge=Number(btn.dataset.age);
+ else return;
+ paintRoas();
+ const key=btn.dataset.age?'age':'roas';roasBox.querySelector('[data-'+key+'][aria-pressed="true"]')?.focus({preventScroll:true});
+});
+
 function preset(){
  const d=istanbul(),n=Number(period.value);
  from.max=to.max=d;
  if(period.value!=='custom'){from.value=plus(d,-n);to.value=n?plus(d,-1):d}
 }
 function clearView(){
- serial++;currAds=null;notice.textContent='';play.replaceChildren();ads.replaceChildren();
+ serial++;currAds=null;roasData=null;roasBox.replaceChildren();notice.textContent='';play.replaceChildren();ads.replaceChildren();
 }
 function refresh(){
  if(!box.open||!KEY)return;
@@ -2503,14 +2778,15 @@ function refresh(){
  notice.textContent=date(f)+' – '+date(t)+' · '+cc.selectedOptions[0].textContent+' · '+pf.selectedOptions[0].textContent+(t===istanbul()?' · Bugün devam ediyor.':'')+' · Kampanyalarla tek tek oyuncular eşleştirilemiyor.';
  async function pull(fn,target,label,render){
   target.innerHTML=empty(label+' yükleniyor…');
-  try{const data=await rpc(fn,params);if(current())render(data)}
+  try{const data=await rpc(fn,params);if(current()){render(data);return data}}
   catch(e){
    if(!current())return;
    if(badKey(e)){KEY='';try{localStorage.removeItem('degpanel.key')}catch{}box.close();gate('Şifre yanlış.');return}
    target.innerHTML=empty(label+' alınamadı. Yenile ile tekrar dene veya dönemi kısalt.');
   }
  }
- pull('analytics_meta_v1',ads,'Reklam verileri',renderAds);
+ const meta=pull('analytics_meta_v1',ads,'Reklam verileri',renderAds);
+ loadRoas(meta,params,current);
  pull('analytics_growth_v1',play,'Oyuncu verileri',renderPlayers);
 }
 period.onchange=()=>{preset();refresh()};
@@ -2529,7 +2805,7 @@ const originalStart=startPanel;
 startPanel=()=>{if(directPerf&&KEY)openReport();else originalStart()};
 box.addEventListener('close',()=>{
  if(box.open)return;
- clearView();cc.options.length=1;pf.value='all';adMode='market';
+ clearView();cc.options.length=1;pf.value='all';adMode='market';roasMode='markets';roasAge=0;
  if(!KEY)return;
  if(directPerf){directPerf=false;const u=new URL(location.href);u.searchParams.delete('performans');history.replaceState(null,'',u);originalStart()}
  else if(!document.hidden)load()
