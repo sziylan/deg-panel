@@ -123,6 +123,22 @@ svg text{fill:#8e7eb9;font-family:"Barlow Condensed",sans-serif;font-weight:600;
 #tip{background:#27203b;color:#fff1d6;border:1.5px solid var(--g2)}
 .plogo{height:62px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 
+/* Tutar mı? karnesi */
+.kTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kTop h2{margin:0 auto 0 0}.kTop .seg button{min-height:34px}
+.kSum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.kSum span{padding:5px 12px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid;color:var(--tx2)}.kSum span b{font-size:19px;color:#fff6e0;margin-right:2px}
+.kSum .good{border-color:#43d18a}.kSum .mid{border-color:#ffc23a}.kSum .bad{border-color:#ff6a5a}.kSum p{margin:0 0 0 6px;color:var(--tx2);font-size:14.5px}.kSum p b{color:#fff6e0}
+.kHead,.kRow{display:grid;grid-template-columns:minmax(190px,1.25fr) 86px 78px minmax(170px,1.4fr) 92px;gap:14px;align-items:center}
+.kHead{padding:12px 10px 6px;color:var(--tx3);font-size:12px;border-bottom:1px solid var(--line)}.kHead span:nth-child(2),.kHead span:nth-child(3){text-align:right}.kHead span:last-child{text-align:right}
+.kRow{padding:8px 10px;border-radius:8px;min-width:0}.kRow:nth-of-type(odd){background:rgba(255,255,255,.025)}.kRow>div{min-width:0}
+.kName b{display:block;color:#fff6e0;font-weight:700;font-size:15px;line-height:1.25}.kRow em{font-style:normal;font-size:12.5px;color:var(--tx3);line-height:1.3}.kRef em b{color:var(--tx2)}
+.kVal{text-align:right;font-family:"Lilita One",Impact,sans-serif;font-size:22px;font-weight:400;color:#fff6e0;white-space:nowrap}.kLast{text-align:right;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}.kLast i{font-style:normal;font-size:10px;margin-left:3px}.kLast .up{color:#43d18a}.kLast .dn{color:#ff6a5a}
+.kBar{position:relative;display:flex;gap:2px;height:8px;margin:4px 0 5px}.kBar u{display:block;height:100%;text-decoration:none;opacity:.5}.kBar u:first-child{border-radius:4px 0 0 4px}.kBar u:nth-of-type(3){border-radius:0 4px 4px 0}.kBar .b{background:#ff6a5a}.kBar .m{background:#ffc23a}.kBar .g{background:#43d18a}
+.kBar s{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:#fff6e0;opacity:.75}.kBar .kDot{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff6e0;border:3px solid #251e38;box-shadow:0 0 0 1.5px #fff6e0}
+.kNote{text-align:right}.kNote span{display:inline-block;padding:2px 9px;border-radius:6px;font-size:13px;font-weight:700;color:var(--tx3);background:rgba(155,141,194,.14);white-space:nowrap}
+.kRow.good .kNote span{background:#43d18a;color:#08210f}.kRow.mid .kNote span{background:#ffc23a;color:#251e38}.kRow.bad .kNote span{background:#ff6a5a;color:#2a0805}.kRow.na .kNote span{background:none;padding-right:2px;font-weight:600}.kRow.under .kNote span{color:#43d18a}.kRow.over .kNote span{color:#ff6a5a}
+#karne h3{margin:22px 0 2px;font-size:16px}#karne details{margin-top:18px;color:var(--tx2);font-size:13.5px;line-height:1.5}#karne summary{cursor:pointer;font-weight:700;padding:6px 0}#karne details ul{margin:6px 0 0;padding-left:18px}#karne details li{margin:4px 0}#karne a{color:#7cc4ff}
+.kRiv td:nth-child(n+2){white-space:nowrap}.kRiv th:nth-child(2),.kRiv td:nth-child(2){text-align:left}
+@media (max-width:720px){.kHead{display:none}.kRow{grid-template-columns:minmax(0,1fr) auto 76px;gap:4px 10px;padding:10px 6px}.kLast{grid-column:2;grid-row:2;font-size:13px}.kLast:not(:empty)::before{content:'son 7: ';color:var(--tx3)}.kRef{grid-column:1/-1}.kName{grid-row:1/3}.kNote{grid-column:3;grid-row:1/3}.kSum p{margin:4px 0 0;flex-basis:100%}}
 /* ===== 1.0.9: mod seçici + Basit (TV) ekran ===== */
 .modeseg button{min-width:76px}
 .livestrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1.5px solid #3f8a52;background:linear-gradient(rgba(20,40,22,.9),rgba(10,22,12,.95));font-size:15px}
@@ -558,13 +574,6 @@ function retDisplay(j,old=false){
  const open=$('#retOpen');if(open)open.onclick=()=>{retSelect=false;setMode('detail');$('#retReport')?.scrollIntoView({block:'start'})};
  const retry=$('#retRetry');if(retry)retry.onclick=()=>retLoad(true);
  const tile=$('#retTile');if(tile){tile.querySelector('b').textContent=display(whole[0]);tile.querySelector('em').textContent=scope+' · D7 '+display(whole[2])}
- const scores=$('#retScores');if(scores){
-   scores.textContent='Tutunma · '+stamp;
-   const items=scores.nextElementSibling.children;
-   [0,2,4].forEach((i,a)=>{const m=whole[i],k='d'+m.k;
-     items[a].outerHTML=scCard(k,['Ertesi gün (D1)','Bir hafta sonra (D7)','30 gün sonra (D30)'][a],m.v,'%',m.n?'hedef %'+BENCH[k][0]+'+ · orta %'+TRN(BENCH[k][1]):'İlk ölçüm · '+m.wait);
-   });
- }
 }
 // Read daily Google summaries after authentication. Keep them out of purchase / SDK totals.
 const googlePanel=(()=>{
@@ -1097,10 +1106,9 @@ const CHEST6=['Sıradan','Nadir','Epik','Efsane','Gümüş','Altın'];
 const FEATN={'tab:garaj':'Garaj sekmesi','tab:atolye':'Atölye sekmesi','tab:baskin':'Baskın sekmesi','tab:arena':'Arena sekmesi','tab:pazar':'Pazar sekmesi',raid_start:'Baskın',duel_end:'Arena düellosu',speed:'2x hız',gift:'Günlük hediye',rename:'İsim değiştirme',guide_again:'Öğreticiyi yeniden açma',restore:'Satın alımları geri yükleme',lang:'Dil değiştirme'};
 const IPH={'iPhone10,1':'iPhone 8','iPhone10,4':'iPhone 8','iPhone10,2':'iPhone 8 Plus','iPhone10,5':'iPhone 8 Plus','iPhone10,3':'iPhone X','iPhone10,6':'iPhone X','iPhone11,2':'iPhone XS','iPhone11,4':'iPhone XS Max','iPhone11,6':'iPhone XS Max','iPhone11,8':'iPhone XR','iPhone12,1':'iPhone 11','iPhone12,3':'iPhone 11 Pro','iPhone12,5':'iPhone 11 Pro Max','iPhone12,8':'iPhone SE (2.)','iPhone13,1':'iPhone 12 mini','iPhone13,2':'iPhone 12','iPhone13,3':'iPhone 12 Pro','iPhone13,4':'iPhone 12 Pro Max','iPhone14,4':'iPhone 13 mini','iPhone14,5':'iPhone 13','iPhone14,2':'iPhone 13 Pro','iPhone14,3':'iPhone 13 Pro Max','iPhone14,6':'iPhone SE (3.)','iPhone14,7':'iPhone 14','iPhone14,8':'iPhone 14 Plus','iPhone15,2':'iPhone 14 Pro','iPhone15,3':'iPhone 14 Pro Max','iPhone15,4':'iPhone 15','iPhone15,5':'iPhone 15 Plus','iPhone16,1':'iPhone 15 Pro','iPhone16,2':'iPhone 15 Pro Max','iPhone17,3':'iPhone 16','iPhone17,4':'iPhone 16 Plus','iPhone17,1':'iPhone 16 Pro','iPhone17,2':'iPhone 16 Pro Max','iPhone17,5':'iPhone 16e'};
 const devName=d=>IPH[d]||(/^iPad/.test(d||'')?'iPad ('+d.slice(4)+')':d||'?');
-/* idle RPG / mid-core kıyasları: [iyi, orta]. Kaynaklar karne altında yazılı. d1..arp sektör verisi; tut..duel sektörde yayımlanmış kıyası olmayan, bu oyun için konmuş kendi hedeflerimiz */
-const BENCH={d1:[40,30],d7:[20,10],d30:[10,3.5],stick:[20,12],opd:[5,3.5],play:[30,15],slen:[8,4],pay:[1.5,0.5],arp:[0.15,0.08],tut:[80,65],st5:[70,50],st10:[40,25],raid:[60,40],duel:[50,30]};
+/* canlı ekrandaki iki kutunun sınırları [iyi, orta]: karneyle aynı iPhone değerleri (Panel/karne.js) */
+const BENCH={d1:[40,29],d7:[16,9.5]};
 const TRN=v=>String(v).replace('.',',');
-const scCard=(k,lbl,v,unit,sub,pre)=>{const g=k?grade(k,v):'na';return `<div class="sc ${g}"><span>${lbl}${g!=='na'?`<i>${GL[g]}</i>`:''}</span><b>${v!=null?(pre||'')+TRN(v)+unit:'–'}</b><em>${sub}</em></div>`};
 const grade=(k,v)=>v==null?'na':v>=BENCH[k][0]?'good':v>=BENCH[k][1]?'mid':'bad';
 const GL={good:'iyi',mid:'orta',bad:'zayıf',na:''};
 const ago=s=>{const d=Math.max(0,(Date.now()-new Date(s))/1000);return d<60?'az önce':d<3600?Math.floor(d/60)+' dk önce':Math.floor(d/3600)+' sa önce'};
@@ -1314,7 +1322,7 @@ const DegSales=(()=>{
 const rpcH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
 // No report data or credentials are written to disk here. Coalesce requests in this page only.
 const pending=new Map(),hot=new Map();
-const maxAge={analytics_google_v1:600000,analytics_retention_pf_v1:165000,analytics_split_v1:165000,analytics_ads_v1:165000,analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:5000,analytics_live:10000,analytics_opens:10000,analytics_pulse:5000};
+const maxAge={analytics_google_v1:600000,analytics_retention_pf_v1:165000,analytics_split_v1:165000,analytics_ads_v1:165000,analytics_karne_v1:165000,analytics_retention_v1:165000,analytics_platforms:30000,analytics_revenue:5000,analytics_live:10000,analytics_opens:10000,analytics_pulse:5000};
 let owner=null,restUntil=0;
 function forgetRequests(){googlePanel.reset();resetRet();resetSplit();TVB=false;LAST_OK=0;detailPaused=false;clearSummary();BUY_FEED=[];BUYF_T=0;window.LAST_LIVE=null;owner=null;pending.clear();hot.clear();reportSeq++;lastReport=0;panelOk()}
 async function rpc(fn,b){
@@ -1809,24 +1817,7 @@ async function liveStrip(){const el=$('#lstrip');if(!el||!KEY||covered())return;
 
 /* Detaylı mod: yeni kartlar */
 function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=(j.cohorts||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day))),fun=j.funnel||[];
-  const avgC=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
-  const act=daily.filter(d=>+d.dau>0),first=act.length?daily.indexOf(act[0]):-1,past=first<0?[]:daily.slice(first,-1).slice(-7),life=first<0?0:daily.length-first;
-  const dauAvg=past.length?past.reduce((a,d)=>a+(+d.dau||0),0)/past.length:0,stick=life>=8&&t.mau?Math.round(1000*dauAvg/t.mau)/10:null;
-  const s=j.sess||{},play=s.pd?Math.round(s.sec/s.pd/60):null,slen=s.n?Math.round(10*s.sec/s.n/60)/10:null;
-  const pdd=daily.reduce((a,d)=>a+(+d.dau||0),0),ses=daily.reduce((a,d)=>a+(+d.sessions||0),0),opd=pdd&&ses?Math.round(10*ses/pdd)/10:null;
-  const fn=k=>(fun.find(f=>f.k===k)||{}).n,f0=fn('install')||0,fp=k=>f0&&fn(k)!=null?pct(fn(k),f0):null,tut=f0?(fn('g1')!=null?fp('g1'):fp('guide_done')):null;
-  const ofv=fn('offer'),ofb=fn('buy'),ofr=ofv?pct(ofb||0,ofv):null;
-  const sc=scCard,early=life&&life<8?` · seçili aralıkta ${life} gün var`:'';
-  return `<section class="card"><h2>Tutar mı? karnesi</h2><p class="sub">Seçili dönemin değerleri, oyunun türü olan <b>idle RPG</b> (mid-core, uygulama içi satışla kazanan) oyunların kıyas değerleriyle karşılaştırılır. "hedef" türün iyi oyunlarının, "orta" sıradan oyunlarının düzeyidir. Kesin kural değil, yön gösterir; günde 50'nin altında kurulumda sayılar çok oynar.</p>
-      <p class="scg" id="retScores">Tutunma · Geri dönüş tablosu</p>
-      <div class="score">${sc('d1','Ertesi gün dönen (D1)',avgC('d1'),'%',`hedef %${BENCH.d1[0]}+ · orta %${BENCH.d1[1]}`)}${sc('d7','1 hafta sonra dönen (D7)',avgC('d7'),'%',`hedef %${BENCH.d7[0]}+ · orta %${BENCH.d7[1]}`)}${sc('d30','1 ay sonra dönen (D30)',avgC('d30'),'%',`hedef %${BENCH.d30[0]}+ · orta %${TRN(BENCH.d30[1])}`)}${sc('stick','Yapışkanlık (DAU/MAU)',stick,'%',stick==null?'en az 8 günlük veri gerekir · hedef %'+BENCH.stick[0]+'+':`ayın oyuncularından her gün gelenler · hedef %${BENCH.stick[0]}+ · orta %${BENCH.stick[1]}`)}</div>
-      <p class="scg">Bağlılık <small>gelen oyuncu ne kadar oynuyor · sektör kıyası</small></p>
-      <div class="score">${sc('opd','Günlük açılış / oyuncu',opd,'',`idle oyunlar günde 5+ kez açılır · orta ${TRN(BENCH.opd[1])}`)}${sc('play','Günlük oyun süresi',play,' dk',`oynayan başına · hedef ${BENCH.play[0]}+ dk · orta ${BENCH.play[1]} · oyunun bildirmediği oturumlar olay saatlerinden hesaplanır`)}${sc('slen','Tek oturum süresi',slen,' dk',`hedef ${BENCH.slen[0]}+ dk · orta ${BENCH.slen[1]} · oyunun bildirmediği oturumlar olay saatlerinden hesaplanır`)}</div>
-      <p class="scg">Gelir <small>oyun para kazandırıyor mu · sektör kıyası</small></p>
-      <div class="score" id="screv">${sc('pay','Ödeyen oyuncu oranı',null,'%','yükleniyor…')}${sc('arp','Oyuncu başı günlük gelir (ARPDAU)',null,'','yükleniyor…')}${sc('','Teklifi görüp satın alan',ofr,'%',ofv?`${fmt(ofb||0)} / ${fmt(ofv)} oyuncu · sektör kıyası yok`:'henüz teklif gören yok')}</div>
-      <p class="scg">Bu oyuna özel <small>kuranların yüzde kaçı buraya ulaştı · sektör kıyası yok, kendi hedefimiz</small></p>
-      <div class="score">${sc('tut','Rehberin 1. bölümünü bitiren',tut,'%',`hedef %${BENCH.tut[0]}+${early}`)}${sc('st5','1-5\'i geçen',fp('st5'),'%',`hedef %${BENCH.st5[0]}+ · ilk zorlaşma eşiği`)}${sc('st10','1-10\'u geçen',fp('st10'),'%',`hedef %${BENCH.st10[0]}+ · ilk patron`)}${sc('raid','Baskına giren',fp('raid'),'%',`hedef %${BENCH.raid[0]}+`)}${sc('duel','Arenada dövüşen',fp('duel'),'%',`hedef %${BENCH.duel[0]}+`)}</div>
-      <p class="scsrc">Kıyasların kaynağı: tutunma için Sensor Tower'ın RPG / mid-core değerleri (iyi oyunlar D1 %42-45, D7 %20-21, D30 %11-12; tür ortası D1 %30, D7 %10, D30 %3,5) ve GameAnalytics 2025 raporu (tüm oyunların ortası D1 %22, D7 %4). Açılış sayısı ve oturum süresi GameAnalytics'in idle oyun ölçümünden (günde 5,3 açılış, 8 dk oturum; 2020 verisi, daha yenisi yayımlanmadı). Ödeyen oranı: RPG / strateji için yaklaşık %1,5, hafif oyunlarda %0,5-1. ARPDAU aralığı ($0,08-0,20) blog derlemelerinden gelir, güvenilir birincil kaynağı yoktur. Yapışkanlık: RPG / strateji için %18-28.</p></section>
+  return `<section class="card" id="karne"></section>
     <section class="grid">
       <div class="card"><h2>Ülkeler</h2><p class="sub">Dönemde oynayan cihazlar · telefonun bölge ayarına göre</p><div id="x1"></div></div>
       <div class="card"><h2>Diller</h2><p class="sub">Dönemde oyunu açanların oyun dili</p><div id="x2"></div></div>
@@ -1854,14 +1845,153 @@ async function playersDraw(){const el=$('#x12');if(!el)return;try{const P=await 
   const mn=s=>s>=3600?(s/3600).toFixed(1).replace('.',',')+' sa':Math.round(s/60)+' dk',e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   el.innerHTML=P.length?`<table class="tbl"><thead><tr><th>Oyuncu</th><th>Sürüm</th><th>Bölüm</th><th>Bugün geçtiği</th><th>Süre</th><th>Açılış</th><th>Rehber</th><th>Yıkılma</th><th>Takıldığı</th><th>Baskın</th><th>Arena</th><th>Teklif</th><th>Son yer</th><th>Son görülme</th></tr></thead><tbody>${P.map(x=>`<tr><td>${FLAG(x.cc)} ${e(x.n)||'<span class="muted">isimsiz</span>'}${x.new?' <b>yeni</b>':''}</td><td>${e(x.v)}</td><td><b>${STG(x.top)}</b></td><td>${fmt(x.ups)}</td><td>${x.sec?mn(x.sec):x.new?'<span class="muted" title="1.0.2 süre göndermiyor: ilk ve son görülme arası">≈ '+mn((Date.parse(x.last)-Date.parse(x.first))/1000)+'</span>':'-'}</td><td>${fmt(x.opens)}</td><td>${(x.g||[]).length?(x.g||[]).join(', '):'-'} <span class="muted">(${x.gd||0} bitti${x.gs?', '+x.gs+' atladı':''})</span></td><td>${fmt(x.dead)}</td><td>${x.dead_at?STG(x.dead_at):'-'}</td><td>${fmt(x.raids)}</td><td>${fmt(x.duels)}</td><td>${fmt(x.offers)}${x.buys?' · <b>'+x.buys+' alım</b>':''}</td><td>${e(pl(x.place))}</td><td>${ago(x.last)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Bugün henüz oyuncu yok.</p>'}
   catch(err){el.innerHTML='<p class="muted">Bu tablo için paneldeki veritabanı işlevinin güncellenmesi gerekiyor.</p>'}}
-async function scoreRev(j){const el=$('#screv');if(!el)return;try{const r=await rpc('analytics_revenue',{p_key:KEY}),t=j.totals||{},d7=(j.daily||[]).slice(-7).reduce((a,d)=>a+(+d.dau||0),0);
-  const pay=t.installs?Math.round(1000*(r.buyers||0)/t.installs)/10:null,lastDays=(j.daily||[]).slice(-7).map(d=>d.day),
-    sales=DegSales.sum(r.rows.filter(s=>lastDays.includes(s.day))),
-    arp=d7&&lastDays.length&&lastDays.every(Boolean)&&sales.g===sales.n?Math.round(1000*sales.gross/d7)/1000:null,c=el.children;
-  c[0].outerHTML=scCard('pay','Ödeyen oyuncu oranı',pay,'%',`${fmt(r.buyers||0)} / ${fmt(t.installs||0)} oyuncu · hedef %${TRN(BENCH.pay[0])}+ · orta %${TRN(BENCH.pay[1])}`);
-  c[1].outerHTML=scCard('arp','Oyuncu başı günlük gelir (ARPDAU)',arp,'',sales.g<sales.n?'Eksik satış tutarı · '+DegSales.status(sales):`son ${lastDays.length} gün · brüt · hedef $${TRN(BENCH.arp[0])}+ · orta $${TRN(BENCH.arp[1])}`,'$')}
-  catch(e){[0,1].forEach(i=>{const m=el.children[i].querySelector('em');if(m)m.textContent='gelir verisi okunamadı'})}}
-function extraDraw(j){playersDraw();scoreRev(j);const t=j.totals||{},act=t.active_period||t.mau||1;
+// "Tutar mı? karnesi": the game beside published values of its own genre. Counts come from analytics_karne_v1, money from the page's own ROAS model.
+const DegKarne=(()=>{
+ // Per platform [zayıf sınırı, tür ortalaması, iyi]. Only measures with a published source get a grade; the sources are listed under the card.
+ const B={d1:{ios:[29,34,40],android:[24,27,35]},d7:{ios:[9.5,13.2,16],android:[7,9.2,13]},d30:{ios:[2.5,3.9,6],android:[1.8,2.6,4]},p30:{ios:[5,7.9,10.6],android:[3,4.2,6]},
+  ses:[3.1,4,6.2],min:[8,16,27],len:[2,4.5,5],crash:[1.09],anr:[.47]};
+ const MIN=900,DAYS=300,LEAST=30,PF={all:'Hepsi',ios:'iPhone',android:'Android'},NOTE={good:'iyi',mid:'orta',bad:'zayıf',few:'az kişi',wait:'henüz erken',na:'bilgi',under:'sınırın altı',over:'sınırın üstü'};
+ const IDLE='idle RPG ortalaması',RPG='RPG ortası';
+ const num=v=>typeof v==='number'&&Number.isFinite(v),plus=(d,n)=>new Date(Date.parse(d)+864e5*n).toISOString().slice(0,10);
+ const tr=(v,n=1)=>v.toLocaleString('tr-TR',{maximumFractionDigits:n}),pc=(v,n=1)=>'%'+tr(v,n),usd=v=>'$'+v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const grade=(v,b)=>v<b[0]?'bad':v>=b[2]?'good':'mid';
+ // One share over whole install days. A day that is not over for this measure is null and stays out of both sides.
+ function share(parts,key,base='size'){
+  const by=new Map(),pf={};
+  for(const [p,j] of parts)for(const c of j.cohorts){if(c.day>=j.today||!num(c[key])||!num(c[base])||!c[base])continue;const r=by.get(c.day)||[0,0];r[0]+=c[key];r[1]+=c[base];by.set(c.day,r);pf[p]=(pf[p]||0)+c[base]}
+  if(!by.size)for(const [p,j] of parts)pf[p]=j.cohorts.reduce((s,c)=>s+(c.day<j.today?c.size:0),0);
+  const days=[...by.keys()].sort(),sum=a=>a.reduce((s,d)=>[s[0]+by.get(d)[0],s[1]+by.get(d)[1]],[0,0]),all=sum(days),last=sum(days.slice(-7)),old=sum(days.slice(0,-7)),rate=x=>x[1]?100*x[0]/x[1]:null;
+  let way=0;if(days.length>7&&last[1]>=50&&old[1]>=50){const p=all[0]/all[1],se=Math.sqrt(p*(1-p)*(1/last[1]+1/old[1])),z=se?(last[0]/last[1]-old[0]/old[1])/se:0;way=z>1.96?1:z<-1.96?-1:0}   // an arrow only where the change is more than chance
+  return {v:rate(all),a:all[0],n:all[1],last:last[1]>=50&&days.length>7?rate(last):null,way,pf};
+ }
+ // "Hepsi" is a mix of two stores, so its bounds are the same mix.
+ const bounds=(b,pf)=>{if(Array.isArray(b))return b;const n=(pf.ios||0)+(pf.android||0);return n?b.ios.map((x,i)=>(x*(pf.ios||0)+b.android[i]*(pf.android||0))/n):null};
+ function build(data,pf,money,google){
+  const parts=['ios','android'].filter(p=>pf==='all'||p===pf).map(p=>[p,data[p]]),out=[],today=parts[0][1].today;
+  const sec=(t,s)=>out.push({t,s,rows:[]}),put=r=>out[out.length-1].rows.push(r);
+  const part=(label,key,o={})=>{
+   const s=share(parts,key,o.base),b=o.b?bounds(o.b,s.pf):null,min=o.min||MIN;
+   const tiny=s.v!=null&&s.n<LEAST,v=tiny?null:s.v,note=s.v==null?(o.day?'wait':'na'):tiny?'few':!b?'na':s.n<min?'few':grade(s.v,b);
+   put({label,v,text:v==null?'–':pc(v),last:!o.day||s.last==null?'':pc(s.last),way:o.day?s.way:0,b,unit:'%',note,
+    sub:s.v==null&&o.day?`ilk kuranların ${o.day}. günü dolunca görünür`:`${tr(s.a)} / ${tr(s.n)} ${o.who||'oyuncu'}${o.sub?' · '+o.sub:''}`,gen:o.gen,who:IDLE});
+  };
+  const one=(label,v,text,o={})=>{const b=o.b||null,note=v==null?o.wait?'wait':'na':!b?'na':o.few?'few':o.max?(v<b[0]?'under':'over'):grade(v,b);put({label,v,text:v==null?'–':text,last:'',way:0,b,unit:o.unit||'',note,sub:o.sub||'',gen:o.gen,max:o.max,who:RPG})};
+
+  sec('Tutunma','oyuna geri geliyorlar mı');
+  part('Ertesi gün (D1)','d1',{b:B.d1,day:1});
+  part('3. gün (D3)','d3',{day:3,gen:'tüm RPG’lerde yaklaşık %16'});
+  part('7. gün (D7)','d7',{b:B.d7,day:7});
+  part('14. gün (D14)','d14',{day:14,gen:'tüm RPG’lerde yaklaşık %6'});
+  part('30. gün (D30)','d30',{b:B.d30,day:30});
+
+  sec('Bağlılık','gelen ne kadar oynuyor · son 7 tam gün');
+  const P={dd:0,sec:0,n:0,lsum:0,adders:0,ads:0};for(const [,j] of parts)for(const k of Object.keys(P))P[k]+=j.play[k]||0;
+  const few=P.dd<DAYS,has=P.dd>0,rate=(a,b)=>b?a/b:null,ses=rate(P.n,P.dd),min=rate(P.sec/60,P.dd),len=rate(P.lsum/60,P.n);
+  one('Günlük oyun süresi',has?min:null,has?tr(min)+' dk':'',{b:B.min,few,unit:' dk',sub:'oynayan başına'});
+  one('Günlük oturum',has?ses:null,has?tr(ses):'',{b:B.ses,few,sub:'10 saniyeden kısalar sayılmaz'});
+  one('Oturum süresi',len,len==null?'':tr(len)+' dk',{b:B.len,few,unit:' dk',sub:'bir girişte'});
+
+  sec('Gelir','para kazandırıyor mu');
+  part('İlk 7 günde ödeyen','p7',{day:7,gen:'7 gün için tür değeri yok'});
+  part('İlk 30 günde ödeyen','p30',{b:B.p30,day:30});
+  part('İkinci kez alan','pay2',{base:'pay',who:'alıcı',sub:'şimdiye kadar',gen:'orta ağırlıkta oyunlarda 30 günde yaklaşık %57'});
+  const w=money?.week,wd=parts.flatMap(([,j])=>j.days.filter(d=>w&&d.day>=w.from&&d.day<=w.to)).reduce((s,d)=>s+d.dau,0),wp=w?.total.period,wok=!!wp&&!wp.missing&&wd>0,arp=wok?(wp.partialAds?wp.sales:wp.income)/wd:null;
+  one('Oyuncu başı günlük gelir',arp,arp==null?'':usd(arp),{sub:!money?'yükleniyor…':!w?'gelir okunamadı':!wok?'satış tutarı eksik':wp.partialAds?'ARPDAU · yalnız satış, reklam raporu eksik':'ARPDAU · satış + reklam, mağaza payı düşülmeden',gen:'güvenilir tür değeri yok'});
+  const q=money?.long?.total.steps[7],qok=!!q&&q.groups>0&&!q.missing&&!q.missingSpend;
+  one('Reklamın 7 günde dönüşü',qok&&num(q.roas)?q.roas:null,qok&&num(q.roas)?(q.partialAds?'≈ ':'')+pc(q.roas):'',{wait:!!q&&!q.groups,sub:qok&&q.installs?`kuran başına ${usd(q.spend/q.installs)} harcandı, ${usd(q.income/q.installs)} geldi · kendiliğinden gelenler dahil${q.partialAds?' · reklam raporu tam değil':''}`:!money?'yükleniyor…':!q?'gelir okunamadı':!q.groups?'reklam verilen günlerde kuranların 7. günü dolunca görünür':'satış tutarı veya kur eksik',gen:'güvenilir tür değeri yok'});
+  const au=has?100*P.adders/P.dd:null,an=has?P.ads/P.dd:null;
+  one('Günde reklam izleyen',au,has?pc(au):'',{sub:'ödüllü reklam · son 7 gün',gen:'reklamı yoğun RPG’lerde yaklaşık %38 (2023)'});
+  one('Oyuncu başı günlük reklam',an,has?tr(an,2):'',{sub:'ödüllü reklam · son 7 gün',gen:'reklamı yoğun RPG’lerde yaklaşık 1,9 (2023)'});
+
+  sec('İlerleme','bize özel · yayımlanmış değeri yok, kendi gidişimize bakılır');
+  part('İlk adımı bitiren','fit',{day:2,sub:'ilk 3 günde'});part('1-5’i geçen','st5',{day:2,sub:'ilk 3 günde'});part('1-10’u geçen','st10',{day:2,sub:'ilk 3 günde · ilk patron'});
+  part('Baskına giren','raid',{base:'r18',sub:'baskını açılanlar'});part('Arenada dövüşen','duel',{base:'r31',sub:'arenası açılanlar'});
+
+  sec('Sağlık','oyun ve ödeme sorunsuz mu');
+  const buy={tap:0,done:0,fail:0};for(const [,j] of parts)for(const k of Object.keys(buy))buy[k]+=j.buy?.[k]||0;
+  one('Başlanan alımın bitmesi',buy.tap?100*buy.done/buy.tap:null,buy.tap?pc(100*buy.done/buy.tap):'',{sub:buy.tap?`${tr(buy.done)} / ${tr(buy.tap)} alım · ${tr(buy.fail)} hata · gerisi yarıda kaldı veya onay bekledi`:'son 7 günde alım yok'});
+  if(pf!=='ios'){
+   const from=plus(today,-28),vit=(google?.rows||[]).filter(r=>r.source==='vitals'&&r.platform==='android'&&r.day>=from);
+   for(const [name,k,u,b] of [['Android çökme','crashRate','crashUsers',B.crash],['Android donma','anrRate','anrUsers',B.anr]]){
+    let a=0,n=0;for(const r of vit)if(num(r[k])&&num(r[u])&&r[u]>0){a+=r[k]*r[u];n+=r[u]}
+    one(name,n?100*a/n:null,n?pc(100*a/n,2):'',{b,max:1,few:n<DAYS,unit:'%',sub:n?'son 28 gün · arka plandakiler de sayılır':google===undefined?'yükleniyor…':google===null?'Google verisi okunamadı':'Google henüz ölçüm vermedi'});
+   }
+  }
+  return {today,pf,secs:out};
+ }
+ const LABEL=(r,i)=>r.unit==='%'?pc(r.b[i],r.max?2:1):tr(r.b[i])+r.unit;
+ function bar(r){
+  if(!r.b)return `<em>${r.gen||''}</em>`;
+  const b=r.b,top=r.max?b[0]*2:Math.max(b[2]*1.3,b[1]*1.3),x=v=>Math.max(0,Math.min(100,100*v/top)).toFixed(1);
+  const dot=r.v==null?'':`<i class="kDot" style="left:${x(r.v)}%"></i>`;
+  return r.max?`<div class="kBar"><u class="g" style="width:${x(b[0])}%"></u><u class="b" style="width:${(100-x(b[0])).toFixed(1)}%"></u>${dot}</div><em>Google sınırı ${LABEL(r,0)}</em>`:
+   `<div class="kBar"><u class="b" style="width:${x(b[0])}%"></u><u class="m" style="width:${(x(b[2])-x(b[0])).toFixed(1)}%"></u><u class="g" style="width:${(100-x(b[2])).toFixed(1)}%"></u><s style="left:${x(b[1])}%"></s>${dot}</div><em>${r.who} <b>${LABEL(r,1)}</b> · iyi ${LABEL(r,2)}+</em>`;
+ }
+ const row=r=>`<div class="kRow ${r.note}"><div class="kName"><b>${r.label}</b><em>${r.sub}</em></div><div class="kVal">${r.text}</div><div class="kLast">${r.last?`${r.last}${r.way?`<i class="${r.way>0?'up':'dn'}" title="Öncekilere göre ${r.way>0?'yükseldi':'düştü'}">${r.way>0?'▲':'▼'}</i>`:''}`:''}</div><div class="kRef">${bar(r)}</div><div class="kNote"><span>${NOTE[r.note]}</span></div></div>`;
+ // Where to look first: the widest gap of the first weak section, since money follows play and play follows coming back.
+ function summary(m){
+  const all=m.secs.flatMap(s=>s.rows),n=k=>all.filter(r=>r.note===k).length,sec=m.secs.find(s=>s.rows.some(r=>r.note==='bad')),low=sec&&sec.rows.filter(r=>r.note==='bad').sort((a,b)=>a.v/a.b[1]-b.v/b.b[1])[0];
+  return `<div class="kSum"><span class="good"><b>${n('good')}</b> iyi</span><span class="mid"><b>${n('mid')}</b> orta</span><span class="bad"><b>${n('bad')}</b> zayıf</span>${low?`<p>Önce bakılacak yer: <b>${low.label}</b>. Bizde ${low.text}, ${low.who} ${LABEL(low,1)}.</p>`:''}</div>`;
+ }
+ const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+ // Public store pages and published estimates, read on 2 January 2027. No rival's own D1 to D30 is known for the vehicle games.
+ const RIVALS=`<h3>Gerçek rakipler</h3><p class="sub">2 Ocak 2027'de mağazalardan okundu. Kendiliğinden yenilenmez.</p><div class="scroll"><table class="tbl kRiv"><thead><tr><th>Oyun</th><th>Nesi benziyor</th><th>Google Play indirme</th><th>Google puanı</th><th>App Store puanı (ABD)</th></tr></thead><tbody>${[
+  ['Steelborn: Tank Idle RPG','En yakın rakip: parça dövme, baskın, arena','500 bin+','4,16','4,46'],['Fortress Saga','Aynı ekonomi, farklı tema','1 milyon+','4,64','4,84'],['Gear Truck!','Araç ve zombi dalgaları','1 milyon+','4,45','4,68'],['Tower Destiny Survive','Zombi ve yürüyen kale','50 milyon+','4,27','4,73'],['CATS','Savaş arabası kurma, arena','100 milyon+','4,30','4,79'],['Car Battle: Idle RPG','Savaş arabası, arena','yok','–','4,52'],['AutoRace: Idle Racing','Kendi giden araba, parça','100 bin+','3,65','3,92']].map(r=>'<tr><td><b>'+r[0]+'</b></td>'+r.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+  <h3>Büyük oyunların geri dönüşü</h3><p class="sub">Çok başarılı oyunlar: hedef değil, tavan. Hepsi dışarıdan tahmin. Whiteout Survival ve Last War strateji oyunudur. Araçlı rakiplerin geri dönüşü yayımlanmıyor.</p><div class="scroll"><table class="tbl kRiv"><thead><tr><th>Oyun</th><th>D1</th><th>D7</th><th>D30</th><th>Kaynak</th></tr></thead><tbody>${[
+  ['Survivor.io','%44','%15','%4',A('https://mobilegamer.biz/two-months-in-survivor-io-passes-75m-from-37m-downloads/','2022, cihaz belirtilmemiş')],['Archero','%49','%23','%11',A('https://mobilegamer.biz/two-months-in-survivor-io-passes-75m-from-37m-downloads/','2022, cihaz belirtilmemiş')],['Whiteout Survival','%42','%17','%8',A('https://naavik.co/digest/how-last-war-is-winning-the-4x-game/','2025, ABD iPhone')],['Last War','%34','%11','%4',A('https://naavik.co/digest/how-last-war-is-winning-the-4x-game/','2025, ABD iPhone')]].map(r=>'<tr><td><b>'+r[0]+'</b></td>'+r.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+ const HOW=`<details><summary>Nasıl ölçülüyor, kıyaslar nereden?</summary><ul>
+  <li>Karne üstteki tarih seçiminden etkilenmez. Tutunma, ödeyen ve ilerleme son 60 günde kuranlara bakar. Süre, reklam ve alım son 7 günde oynayan herkese bakar. Günü dolmamış ölçü sıfır değil "henüz erken" görünür.</li>
+  <li><b>Son 7</b>: o ölçüsü dolan son yedi kurulum günü. Ok, fark büyük olasılıkla şans değilse çıkar.</li>
+  <li>Not için en az ${MIN} oyuncu aranır, süre ve oturumda en az ${DAYS} oyuncu-gün. <b>Bilgi</b> yazanların güvenilir sınırı yoktur, bu yüzden not verilmez. Baskın ve arena yalnız kapısı açılanlar içinde sayılır. "Hepsi" kıyası iPhone ve Android'in bizdeki payına göre karışır.</li>
+  <li><b>Tutunma ve 30 günde ödeyen</b>: ${A('https://www.appsflyer.com/benchmarks/gaming/rpg/idle_rpg/global/overall/','AppsFlyer, Idle RPG, 2026 3. çeyrek')}, oyunların ortalaması. "İyi" ve "zayıf" sınırları ${A('https://www.gameanalytics.com/benchmarks-hub','GameAnalytics')} ve ajans kurallarına bakarak bizim koyduğumuz sınırlardır. 30 günde ödeyende "iyi", reklamla gelenlerin ortalamasıdır. Oyuncuların çoğu reklamla geliyorsa bu değer olağan sayılır.</li>
+  <li><b>D3 ve D14</b>: AppsFlyer'ın 2022'deki tüm RPG değeri. Eski olduğu için not verilmez.</li>
+  <li><b>Reklamın dönüşü</b>: reklam verilen gün ve ülkelerde kuran herkesin ilk 7 gündeki satış ve reklam geliri, reklam harcamasına bölünür. Yalnız reklamdan gelenlerin dönüşü bundan düşüktür.</li>
+  <li><b>Süre ve oturum</b>: orta değer ${A('https://investgame.net/wp-content/uploads/2025/02/2025-GameAnalytics-Mobile-Gaming-Benchmarks.pdf','GameAnalytics, RPG oyunları, 2024')}. Sınırlar tüm oyunların alt ve üst çeyreği (${A('https://www.gameanalytics.com/benchmarks-hub','GameAnalytics, Kasım 2026')}).</li>
+  <li><b>Ödüllü reklam</b>: ${A('https://unity.com/en/resources/mobile-growth-monetization-report-2024','Unity 2024 raporu')}, 2023 verisi, yalnız reklam geliri yüksek oyunlar. 1,9 bizim çarpımımızdır. Satışla kazanan oyunda düşük olması kusur sayılmaz.</li>
+  <li><b>İkinci kez alan</b>: ${A('https://www.appsflyer.com/resources/reports/app-marketing-monetization-report/','AppsFlyer, mid-core')}. Bizdeki sayı 30 günle sınırlı değil, şimdiye kadarki bütün alımlara bakar. Bu yüzden not verilmez.</li>
+  <li><b>Çökme ve donma</b>: ${A('https://developer.android.com/google/play/vitals','Google Play resmî sınırları')}. Google yalnız oyuncunun gördüğü çökmeyi sayar, bizim ölçümümüz arka plandakileri de sayar. Bu yüzden gerçek değer bundan yüksek olamaz. iPhone için panelde çökme ölçümü yok.</li></ul></details>`;
+ const head=(pf,body)=>`<div class="kTop"><h2>Tutar mı? karnesi</h2><div class="seg">${Object.entries(PF).map(([k,t])=>`<button type="button" data-kpf="${k}" aria-pressed="${k===pf}"${k===pf?' class="on"':''}>${t}</button>`).join('')}</div></div><p class="sub">Oyunumuz, türü olan <b>idle RPG</b> oyunlarıyla yan yana. Idle RPG için yayımlanmış değer yoksa tüm RPG’lerle.</p>${body}`;
+ const html=(m,old='')=>head(m.pf,(old?`<p class="muted">Son güncelleme alınamadı, önceki sonuçlar gösteriliyor.</p>`:'')+summary(m)+`<div class="kHead"><span>Ölçü</span><span>Bizde</span><span>Son 7</span><span>Benzer oyunlara göre</span><span>Not</span></div>`+m.secs.map(s=>`<p class="scg">${s.t} <small>${s.s}</small></p>${s.rows.map(row).join('')}`).join('')+RIVALS+HOW);
+
+ let pf='all',mem=null,job=null,how=false;const TTL=5.7e5,FRESH=1.65e5;
+ const box=()=>$('#karne'),fresh=()=>mem&&mem.key===KEY?mem:(mem={key:KEY,money:{}});
+ function paint(){
+  const el=box(),m=mem;if(!el)return;if(!m||m.key!==KEY){el.innerHTML=head(pf,'<p class="muted">Yükleniyor…</p>');return bind(el)}
+  el.innerHTML=m.data?html(build(m.data,pf,money(m,pf),m.google),m.old||money(m,pf)?.old):head(pf,`<p class="muted">${m.err||'Yükleniyor…'}</p>`);
+  const d=el.querySelector('details');if(d){d.open=how;d.ontoggle=()=>{how=d.open}}bind(el);
+ }
+ function bind(el){el.querySelectorAll('[data-kpf]').forEach(b=>b.onclick=()=>{pf=b.dataset.kpf;paint();load()})}
+ async function counts(m){
+  const ask=p=>rpc('analytics_karne_v1',{p_key:m.key,p_from:null,p_to:null,p_pf:p});
+  const [ios,android]=await Promise.all([ask('ios'),ask('android')]);
+  for(const j of [ios,android])if(!j||!/^\d{4}-\d\d-\d\d$/.test(j.today)||!Array.isArray(j.cohorts)||!Array.isArray(j.days)||!j.play)throw Error('karne');
+  m.data={ios,android};m.at=Date.now();m.err='';m.old=false;
+ }
+ // Money is loaded once per platform after the counts. It belongs to one day; a failed refresh keeps that day's numbers, says so and is tried again after a minute.
+ const money=(m,p)=>m.money[p]?.t===m.data?.ios.today?m.money[p]:null,SOON=()=>Date.now()-TTL+6e4;
+ async function cash(m,p){
+  const had=money(m,p);if(had&&Date.now()-had.at<TTL)return;
+  const t=m.data.ios.today,span=async(from,to)=>{
+   const q={p_key:m.key,p_from:from,p_to:to,p_cc:'all',p_pf:p},[meta,raw]=await Promise.all([rpc('analytics_meta_v1',q),rpc('analytics_roas_v1',q)]);
+   return window.degRoasModel(meta,{...raw,pf:p,cc:'all'},m.google,DegFX)};
+  const from=plus(t,-59);
+  if(m.google===undefined||Date.now()-m.gat>TTL){try{m.google=await rpc('analytics_google_v1',{p_key:m.key,p_from:from,p_to:t});m.gat=Date.now();m.gbad=false}catch(e){if(badKey(e))throw e;m.google=m.google||null;m.gat=SOON();m.gbad=true}}
+  const got=await Promise.allSettled([span(from,plus(t,-1)),span(plus(t,-7),plus(t,-1))]),v=got.map(x=>x.status==='fulfilled'?x.value:null);
+  const ok=v[0]&&v[1];
+  m.money[p]={t,at:ok&&!m.gbad?Date.now():SOON(),long:v[0]||had?.long||null,week:v[1]||had?.week||null,old:!ok&&!!(had?.long||had?.week)||m.gbad&&!!m.google};
+ }
+ async function load(){
+  if(!box()||!KEY)return;const m=fresh(),p=pf;paint();
+  if(job&&job.m===m&&job.p===p)return;const mine=job={m,p},on=()=>job===mine&&mem===m&&KEY===m.key;
+  try{
+   if(!m.data||Date.now()-m.at>FRESH){try{await counts(m)}catch(e){if(!m.data||badKey(e))throw e;m.old=true}if(on())paint()}
+   if(KEY===m.key){await cash(m,p);if(on())paint()}
+  }catch(e){if(!m.data){m.err=missing(e)?'Karne için veritabanı işlevi henüz kurulmadı.':'Karne verisi okunamadı. Yenile ile tekrar dene.';if(on())paint()}}
+  finally{if(job===mine)job=null}
+ }
+ return {build,html,load,share};
+})();
+function extraDraw(j){playersDraw();DegKarne.load();const t=j.totals||{},act=t.active_period||t.mau||1;
   hbars($('#x1'),(j.countries||[]).map(c=>({f:FLAG(c.cc)+' ',k:ccShort(c.cc),t:ccName(c.cc),v:c.n,sm:pct(c.n,act)+'%'})));
   const ch=j.chars||[],cs=ch.reduce((a,c)=>a+c.n,0);hbars($('#x2'),ch.map(c=>({k:CHN[c.c]||c.c,v:c.n,sm:cs?pct(c.n,cs)+'%':''})),{color:'--s2'});
   const hs=j.hours||[];const H24=[...Array(24)].map((_,h)=>(hs.find(x=>x.h===h)||{m:0}).m);
@@ -2383,6 +2513,7 @@ function degBehavior(j, retention) {
 // Calendar = all receipts and AdMob on the selected dates. Cohorts = revenue
 // through a given age for devices first seen on a spend day, in that market.
 // Every aggregate is formed from amounts. We never average percentages.
+window.degRoasModel=degRoas;
 async function degRoas(meta,data,google,fx) {
  const ages=[0,1,3,7,14,30], ms=86400000;
  const iso=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d);
